@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANTERNFALL — Duel of Ember, Tide, Thorn &amp; Star</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage-wrap">
+  <div id="stage">
+    <canvas id="fx-canvas" width="1280" height="720"></canvas>
+
+    <!-- ======== TITLE SCREEN ======== -->
+    <section id="screen-title" class="screen">
+      <div id="title-fan" aria-hidden="true"></div>
+      <div id="title-core">
+        <div id="title-kicker">A DUEL OF EMBER · TIDE · THORN · STAR</div>
+        <h1 id="title-logo">LANTERN<span>FALL</span></h1>
+        <p id="title-tag">Read the Warden's hand. Counter every lane.<br>Light all four suits and the lantern falls.</p>
+        <nav id="title-menu">
+          <button id="btn-campaign" class="menu-btn primary">⚔ CAMPAIGN — 5 WARDENS</button>
+          <button id="btn-quick" class="menu-btn">✦ QUICK DUEL</button>
+          <button id="btn-how" class="menu-btn">? HOW TO PLAY</button>
+        </nav>
+        <div id="title-map" aria-label="Campaign map"></div>
+        <div id="title-foot">Mouse or keys 1–5 + Q/W/E + Enter · M mute · progress saved on this device</div>
+      </div>
+    </section>
+
+    <!-- ======== HOW TO PLAY ======== -->
+    <section id="screen-how" class="screen hidden">
+      <h2 class="screen-heading">HOW THE DUEL WORKS</h2>
+      <div id="how-grid">
+        <div class="how-card"><h3>1 · READ THE INTENT</h3><p>The Warden plays face-up into 3 lanes first. You see every card you must beat — no guessing, pure counter-play.</p></div>
+        <div class="how-card"><h3>2 · SPEND LANTERNLIGHT</h3><p>Click a card, then a lane (or keys 1–5, then Q / W / E). Energy refills and grows each turn. Click a played card to take it back.</p></div>
+        <div class="how-card"><h3>3 · CLASH!</h3><p>Higher lane power wins the lane and deals the difference as damage. Press Enter or the CLASH button when your plan is set.</p></div>
+        <div class="how-card"><h3>THE SUIT TRIANGLE</h3><p><b class="c-ember">▲ Ember</b> burns <b class="c-thorn">◆ Thorn</b> · <b class="c-thorn">◆ Thorn</b> drinks <b class="c-tide">● Tide</b> · <b class="c-tide">● Tide</b> drowns <b class="c-ember">▲ Ember</b>. A countering card gains <b>+2 power</b>. <b class="c-star">✦ Star</b> is wild: +1 anywhere.</p></div>
+        <div class="how-card"><h3>COMBOS — FOUR WAYS</h3><p><b>CHAIN</b> 3 of one suit +5 · <b>RUN</b> costs 1-2-3 or 2-3-4 +5 · <b>TRIANGLE</b> Ember+Tide+Thorn +6 · <b>FULL LANTERN</b> all 4 suits +9 and heal 3. Combos stack — watch the live preview.</p></div>
+        <div class="how-card"><h3>BEAT 5 WARDENS</h3><p>Win a duel to draft 1 of 3 new cards and claim a relic. Each Warden hits harder, guards smarter, and taunts louder.</p></div>
+      </div>
+      <button id="btn-how-back" class="menu-btn primary">← BACK TO TITLE</button>
+    </section>
+
+    <!-- ======== DUEL TABLE ======== -->
+    <section id="screen-duel" class="screen hidden">
+      <header id="warden-bar">
+        <div id="warden-portrait"></div>
+        <div id="warden-info">
+          <div id="warden-name">WARDEN</div>
+          <div class="hp-row"><div class="hp-bar enemy"><div id="warden-hp-fill" class="hp-fill"></div><span id="warden-hp-text" class="hp-text">30 / 30</span></div></div>
+          <div id="warden-status" class="status-line"></div>
+        </div>
+        <div id="taunt-bubble"></div>
+        <div id="enemy-hand-zone">
+          <div class="zone-label">WARDEN HAND</div>
+          <div id="enemy-hand"></div>
+        </div>
+        <div id="turn-badge"><span id="turn-label">TURN</span><span id="turn-number">1</span></div>
+        <button id="btn-mute" title="Mute (M)">♪</button>
+      </header>
+
+      <div id="lanes"></div>
+
+      <div id="combo-banner"></div>
+
+      <footer id="player-bar">
+        <div id="player-info">
+          <div id="player-name">YOU · LANTERNBEARER</div>
+          <div class="hp-row"><div class="hp-bar player"><div id="player-hp-fill" class="hp-fill"></div><span id="player-hp-text" class="hp-text">30 / 30</span></div></div>
+          <div id="energy-row"><span id="energy-label">LANTERNLIGHT</span><span id="energy-pips"></span><span id="energy-text">3 / 3</span></div>
+          <div id="player-status" class="status-line"></div>
+        </div>
+        <div id="hand-zone">
+          <div id="hand"></div>
+          <div id="hand-hint">Click a card → click a lane · keys 1–5 + Q/W/E · Enter = CLASH</div>
+        </div>
+        <div id="action-zone">
+          <div id="pile-counts"></div>
+          <button id="btn-undo">↩ UNDO</button>
+          <button id="btn-clash">⚔ CLASH!</button>
+        </div>
+      </footer>
+      <div id="clash-flash" class="hidden"></div>
+    </section>
+
+    <!-- ======== WIN SCREEN + DRAFT ======== -->
+    <section id="screen-win" class="screen hidden">
+      <div id="win-burst" aria-hidden="true"></div>
+      <h2 id="win-heading">VICTORY!</h2>
+      <p id="win-sub"></p>
+      <div id="relic-banner"></div>
+      <h3 id="draft-heading">DRAFT — CHOOSE 1 CARD FOR YOUR DECK</h3>
+      <div id="draft-row"></div>
+      <div id="win-buttons">
+        <button id="btn-next-warden" class="menu-btn primary">NEXT WARDEN →</button>
+        <button id="btn-win-title" class="menu-btn">TITLE</button>
+      </div>
+    </section>
+
+    <!-- ======== LOSS SCREEN ======== -->
+    <section id="screen-loss" class="screen hidden">
+      <div id="loss-lantern" aria-hidden="true"><svg viewBox="0 0 100 100"><rect x="34" y="14" width="32" height="8" rx="3" fill="#8a7a5a"/><path d="M30 24 Q50 16 70 24 L74 66 Q50 78 26 66 Z" fill="#3a2c5e" stroke="#8a7a5a" stroke-width="3"/><path d="M50 34 Q58 46 50 56 Q42 46 50 34Z" fill="#5a4a7a"/><rect x="38" y="72" width="24" height="7" rx="3" fill="#8a7a5a"/><path d="M50 79 L50 92" stroke="#c21847" stroke-width="4" stroke-linecap="round"/></svg></div>
+      <h2 id="loss-heading">THE LANTERN GOES DARK</h2>
+      <p id="loss-sub"></p>
+      <div id="loss-stats"></div>
+      <div id="loss-tip"></div>
+      <div id="loss-buttons">
+        <button id="btn-retry" class="menu-btn primary">↻ RETRY THE DUEL</button>
+        <button id="btn-loss-title" class="menu-btn">TITLE</button>
+      </div>
+    </section>
+
+    <div id="toast" class="hidden"></div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

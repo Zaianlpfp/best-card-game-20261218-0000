@@ -1,0 +1,65 @@
+// warden-ai.js — the Warden's brain. It commits face-up intent cards with
+// real logic: spread across lanes, favour its suits, guard when hurt, strike
+// when the player is low, and (at high skill) bait counters it can punish.
+
+import { suitCounters } from "./cards-and-suits.js";
+
+export function pickTaunt(warden, rng = Math.random) {
+  return warden.taunts[Math.floor(rng() * warden.taunts.length)];
+}
+
+/** Score one candidate placement; higher is better for the Warden. */
+function scorePlacement(state, card, laneIndex, alreadyInLane) {
+  const e = state.enemy, p = state.player;
+  let score = card.power * 2 - card.cost;               // raw efficiency
+  if (state.warden.deckSuits.includes(card.suit)) score += 2; // favoured suit
+  if (alreadyInLane === 0) score += 5;                   // spread: threaten every lane
+  if (alreadyInLane >= 2) score -= 6;                    // don't over-stack one lane
+  if (card.effectKind === "guard" && e.hp < e.maxHp * 0.45) score += 5;  // turtle when hurt
+  if (card.effectKind === "strike" && p.hp <= 14) score += 5;            // go for the kill
+  if (card.effectKind === "heal" && e.hp < e.maxHp * 0.6) score += 4;
+  if (card.effectKind === "burn") score += 2;
+  if (card.suit === "star") score += 1;                  // wild is hard to counter
+  // High-skill Wardens bait: a lone cheap card whose counter is expensive.
+  if (state.warden.skill >= 0.8 && card.cost <= 2 && alreadyInLane === 0) score += 2;
+  return score;
+}
+
+/**
+ * Choose the Warden's face-up intent for this turn: greedily spend its energy
+ * on the best-scoring placements. Low-skill Wardens add noise (readable,
+ * beatable); the final Warden plays near-optimally. Returns [{card, lane}].
+ */
+export function chooseWardenIntent(state) {
+  const rng = state.rng || Math.random;
+  let energy = state.enemy.energy;
+  const hand = [...state.enemy.hand];
+  const laneCounts = state.lanes.map((l) => l.enemyCards.length);
+  const moves = [];
+  const noise = (1 - state.warden.skill) * 7;
+
+  while (true) {
+    let best = null;
+    for (const card of hand) {
+      if (card.cost > energy) continue;
+      for (let lane = 0; lane < 3; lane++) {
+        if (laneCounts[lane] >= 3) continue;
+        const score = scorePlacement(state, card, lane, laneCounts[lane]) + rng() * noise;
+        if (!best || score > best.score) best = { card, lane, score };
+      }
+    }
+    if (!best) break;
+    moves.push({ card: best.card, lane: best.lane });
+    energy -= best.card.cost;
+    laneCounts[best.lane]++;
+    hand.splice(hand.indexOf(best.card), 1);
+    if (moves.length >= 4) break;
+  }
+  return moves;
+}
+
+/** Which of the player's hand cards counter the intent in a lane (for glow hints). */
+export function counteringCards(state, laneIndex) {
+  const intent = state.lanes[laneIndex].enemyCards;
+  return state.player.hand.filter((c) => intent.some((o) => suitCounters(c.suit, o.suit)));
+}
