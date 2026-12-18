@@ -1,11 +1,11 @@
 // combo-rules.js — lane power maths and the five stackable combos:
-// CHAIN (3 of a suit), RUN (consecutive costs), TRIANGLE (Ember+Tide+Thorn),
-// FULL LANTERN (all four suits) and RADIANT (a fused card takes the field).
-// Pure functions, previewed live before CLASH. Eclipse-aware throughout.
+// CHAIN (3 of a suit), RUN (consecutive costs), TRIANGLE (Blade+Veil+Ivy),
+// FULL COURT (all four suits) and GILDED (a fused card takes the field).
+// Pure functions, previewed live before CLASH. Coup-aware throughout.
 
-import { SUIT_ORDER, effectsOf, suitCounters } from "./cards-and-suits.js";
+import { SUITS, SUIT_ORDER, effectsOf, suitCounters } from "./cards-and-suits.js";
 
-/** Total of one effect kind across cards (Radiant fusions carry two). */
+/** Total of one effect kind across cards (Gilded fusions carry two). */
 export function effectTotal(cards, kind) {
   return cards.reduce((sum, c) =>
     sum + effectsOf(c).filter((e) => e.kind === kind).reduce((s, e) => s + e.amount, 0), 0);
@@ -13,7 +13,7 @@ export function effectTotal(cards, kind) {
 
 /**
  * Power of one side of a lane: raw power, +2 per card countering an opposing
- * suit, +1 per Star (wild spark), surge bonuses, rally from other lanes.
+ * suit, +1 per Crown (wild crown), surge bonuses, rally from other lanes.
  */
 export function lanePower(myCards, opposingCards, rallyBonus = 0, relics = [], eclipse = false, cursed = false) {
   let total = rallyBonus;
@@ -51,7 +51,7 @@ export function evaluateCombos(playedCards, relics = []) {
   const costs = new Set(playedCards.map((c) => c.cost));
 
   const chainSuit = SUIT_ORDER.find((s) => suits.filter((x) => x === s).length >= 3);
-  if (chainSuit) combos.push({ id: "chain", label: `CHAIN ×3 ${chainSuit.toUpperCase()}`, bonus: 5 });
+  if (chainSuit) combos.push({ id: "chain", label: `CHAIN ×3 ${SUITS[chainSuit].name}`, bonus: 5 });
 
   const hasRun = (costs.has(1) && costs.has(2) && costs.has(3)) || (costs.has(2) && costs.has(3) && costs.has(4));
   if (hasRun) combos.push({ id: "run", label: "RUN 1-2-3", bonus: 5 });
@@ -60,11 +60,11 @@ export function evaluateCombos(playedCards, relics = []) {
     combos.push({ id: "triangle", label: "TRIANGLE ▲●◆", bonus: 6 });
   }
   if (playedCards.some((c) => c.radiant)) {
-    combos.push({ id: "radiant", label: "RADIANT FUSION ✦", bonus: 2 });
+    combos.push({ id: "radiant", label: "GILDED FUSION ✦", bonus: 2 });
   }
   let heal = 0;
   if (suitSet.size === 4) {
-    combos.push({ id: "lantern", label: "FULL LANTERN ✦ +9 · HEAL 3", bonus: 9, lantern: true });
+    combos.push({ id: "lantern", label: "FULL COURT 👑 +9 · HEAL 3", bonus: 9, lantern: true });
     heal = 3;
   }
   let bonusPower = combos.reduce((s, c) => s + c.bonus, 0);
@@ -73,8 +73,8 @@ export function evaluateCombos(playedCards, relics = []) {
 }
 
 /**
- * LANTERN SURGE (overkill): winning a lane by a wide margin surges the
- * lantern — bonus damage and a small heal. The OVERKILL LENS relic lowers
+ * ROYAL SURGE (overkill): winning a lane by a wide margin surges the
+ * lantern — bonus damage and a small heal. The ROYAL LENS relic lowers
  * the margin needed and raises the bonus.
  */
 export function overkillRule(relics = []) {

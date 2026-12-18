@@ -4,10 +4,10 @@
 
 import { fuseCards, instantiate } from "./cards-and-suits.js";
 import { seededRng, shuffle } from "./deck-building.js";
-import { DRAFT_POOL, PUZZLE_RELIC_MILESTONES, RELICS, WARDENS, difficultyById } from "./campaign-wardens.js";
+import { DRAFT_POOL, PUZZLE_RELIC_MILESTONES, RELICS, CHAMPIONS, difficultyById } from "./campaign-wardens.js";
 import { PUZZLES } from "./puzzles.js";
 import {
-  createDuel, createPuzzleDuel, fuseHandCards, fusionLimit, playCardToLane, resolveClash,
+  createDuel, createPuzzleDuel, fuseHandCards, fusionLimit, payBloodPrice, playCardToLane, resolveClash,
   returnCardToHand, startTurn, undoAllPlays,
 } from "./duel-state.js";
 import {
@@ -18,10 +18,10 @@ import { burstAt, popNumber, shakeStage, suitBurst, titleEmbers, winFlourish } f
 import { isMuted, sfx, startAmbient, toggleMute } from "./sound-synth.js";
 
 const $ = (id) => document.getElementById(id);
-const SAVE_KEY = "lanternfall-progress-v1";
+const SAVE_KEY = "hollow-crown-progress-v1";
 
 const freshStats = () => ({
-  won: 0, lost: 0, fusions: 0, surges: 0, eclipses: 0,
+  won: 0, lost: 0, fusions: 0, surges: 0, eclipses: 0, bloodPrices: 0,
   endlessBest: 0, endlessRuns: 0, campaignClears: 0,
 });
 const freshProgress = () => ({
@@ -73,8 +73,8 @@ function modeBannerText() {
     return `☠ ${p.name} — deal ${p.foeHp} damage in ONE clash!`;
   }
   if (mode === "daily") return `📅 DAILY DUEL — ${difficultyById(progress.difficulty).label}`;
-  if (mode === "endless") return `♾ ENDLESS ASCENT — FLOOR ${endless.floor} · BEST ${progress.stats.endlessBest}`;
-  if (mode === "campaign" || mode === "quick") return `${difficultyById(progress.difficulty).label} · WARDEN ${wardenIndex + 1} / ${WARDENS.length}`;
+  if (mode === "endless") return `♾ ENDLESS INTRIGUE — FLOOR ${endless.floor} · BEST ${progress.stats.endlessBest}`;
+  if (mode === "campaign" || mode === "quick") return `${difficultyById(progress.difficulty).label} · CHAMPION ${wardenIndex + 1} / ${CHAMPIONS.length}`;
   return null;
 }
 
@@ -98,12 +98,12 @@ const handlers = {
           showToast(`Fusion spent this turn (${fusionLimit(duel)}/turn) — clash to refresh`);
           sfx.laneLose(); return;
         }
-        if (duel.player.energy < 1) { showToast("Fusion costs 1 lanternlight"); sfx.laneLose(); return; }
+        if (duel.player.energy < 1) { showToast("Fusion costs 1 Influence"); sfx.laneLose(); return; }
         const fused = fuseHandCards(duel, selectedUid, uid);
         if (fused) {
           progress.stats.fusions++; saveProgress();
           sfx.combo();
-          showToast(`✦ RADIANT FUSION: ${fused.name} — PWR ${fused.power}, cost ${fused.cost}!`);
+          showToast(`✦ GILDED FUSION: ${fused.name} — PWR ${fused.power}, cost ${fused.cost}!`);
           selectedUid = fused.uid;
           render();
           return;
@@ -125,7 +125,7 @@ const handlers = {
       const laneEl = document.querySelectorAll(".lane")[laneIndex];
       suitBurst(laneEl, card.suit);
     } else {
-      showToast(card.cost > duel.player.energy ? `Need ${card.cost} lanternlight — you have ${duel.player.energy}` : "That lane is full (3 cards)");
+      showToast(card.cost > duel.player.energy ? `Need ${card.cost} Influence — you have ${duel.player.energy} (🩸 BLOOD PRICE: −2♥ +1⚡)` : "That lane is full (3 cards)");
       sfx.laneLose();
     }
   },
@@ -143,7 +143,7 @@ const handlers = {
       render();
       suitBurst(document.querySelectorAll(".lane")[laneIndex], card.suit);
     } else {
-      showToast(card.cost > duel.player.energy ? `Need ${card.cost} lanternlight — you have ${duel.player.energy}` : "That lane is full (3 cards)");
+      showToast(card.cost > duel.player.energy ? `Need ${card.cost} Influence — you have ${duel.player.energy} (🩸 BLOOD PRICE: −2♥ +1⚡)` : "That lane is full (3 cards)");
       sfx.laneLose();
       render();
     }
@@ -167,7 +167,7 @@ const handlers = {
 function startDuel(index, rng = Math.random) {
   wardenIndex = index;
   duel = createDuel({
-    warden: WARDENS[index],
+    warden: CHAMPIONS[index],
     draftedCardIds: mode === "campaign" ? progress.drafted : [],
     relics: mode === "campaign" ? progress.relics : [],
     difficulty: progress.difficulty,
@@ -182,7 +182,7 @@ function startDuel(index, rng = Math.random) {
 }
 
 /**
- * ENDLESS ASCENT: floor after floor of ever-stronger Wardens. Player HP
+ * ENDLESS INTRIGUE: floor after floor of ever-stronger Champions. Player HP
  * carries over (+8 heal per cleared floor), draft every floor, a random
  * unclaimed relic every 3rd floor. Best floor is saved forever.
  */
@@ -195,12 +195,12 @@ function startEndless() {
 
 function startEndlessFloor() {
   const floor = endless.floor;
-  const idx = floor <= WARDENS.length
+  const idx = floor <= CHAMPIONS.length
     ? floor - 1
-    : Math.floor(Math.random() * WARDENS.length);
+    : Math.floor(Math.random() * CHAMPIONS.length);
   wardenIndex = idx;
   duel = createDuel({
-    warden: WARDENS[idx],
+    warden: CHAMPIONS[idx],
     draftedCardIds: endless.drafted,
     relics: endless.relics,
     difficulty: progress.difficulty,
@@ -217,12 +217,12 @@ function startEndlessFloor() {
   sfx.deal();
 }
 
-/** Daily Duel: same seeded Warden and shuffle for everyone, all day. */
+/** Daily Duel: same seeded Champion and shuffle for everyone, all day. */
 function startDaily() {
   mode = "daily";
   const seed = Number(todayKey());
   const rng = seededRng(seed);
-  startDuel(seed % WARDENS.length, rng);
+  startDuel(seed % CHAMPIONS.length, rng);
 }
 
 function startPuzzle(index) {
@@ -249,20 +249,20 @@ function clash() {
   const laneSnapshot = duel.lanes.map((l) => ({ playerCards: [...l.playerCards], enemyCards: [...l.enemyCards] }));
   setTimeout(() => {
     flash.classList.add("hidden");
-    const wasEclipse = duel.eclipse;
+    const wasCoup = duel.eclipse;
     const report = resolveClash(duel);
     if (!report) return;
     if (mode !== "puzzle") {
       progress.stats.surges += report.overkills;
-      if (wasEclipse) progress.stats.eclipses++;
+      if (wasCoup) progress.stats.eclipses++;
       saveProgress();
     }
     // Keep the clashed cards on the table while verdicts show.
     duel.lanes.forEach((lane, i) => { lane.playerCards = laneSnapshot[i].playerCards; lane.enemyCards = laneSnapshot[i].enemyCards; });
     verdicts = report.lanes;
     render();
-    if (report.shattered) { showToast(`💥 SHATTERED LANTERN! The ${duel.lanes[report.cursedLane].name} is CURSED — your counters bite back there!`); shakeStage(); }
-    else if (report.kindled) showToast(`★ ${report.kindled} card${report.kindled > 1 ? "s" : ""} KINDLED — +2 power for the rest of the duel!`);
+    if (report.shattered) { showToast(`💥 SHATTERED CROWN! The ${duel.lanes[report.cursedLane].name} is CURSED — your counters bite back there!`); shakeStage(); }
+    else if (report.kindled) showToast(`♛ ${report.kindled} card${report.kindled > 1 ? "s" : ""} ANOINTED — +2 power for the rest of the duel!`);
     if (report.combo.combos.length) { sfx.combo(); popNumber($("combo-banner"), `COMBO +${report.combo.bonusPower}`, "#ffd76a"); }
     document.querySelectorAll(".lane").forEach((laneEl, i) => {
       const r = report.lanes[i];
@@ -319,7 +319,7 @@ function onDuelWon() {
   progress.stats.won++; saveProgress();
   if (mode === "endless") return onEndlessFloorWon();
   if (mode === "daily") { progress.dailyWon = todayKey(); saveProgress(); }
-  const isFinal = mode === "campaign" && wardenIndex === WARDENS.length - 1;
+  const isFinal = mode === "campaign" && wardenIndex === CHAMPIONS.length - 1;
   if (isFinal) { progress.stats.campaignClears++; saveProgress(); }
   pendingRelic = null;
   if (mode === "campaign") {
@@ -359,7 +359,7 @@ function onEndlessFloorWon() {
     sub: `${duel.warden.winLine} HP carries over: ${endless.playerHp}/${duel.player.maxHp} (+8 heal). Best floor: ${progress.stats.endlessBest}.`,
     banner: pendingRelic
       ? `${pendingRelic.icon} RELIC CLAIMED: ${pendingRelic.name} — ${pendingRelic.text}`
-      : `♾ ASCENT CONTINUES — Wardens grow stronger every floor`,
+      : `♾ ASCENT CONTINUES — Champions grow stronger every floor`,
     nextLabel: `ASCEND — FLOOR ${cleared + 1} →`,
   });
   winFlourish();
@@ -387,7 +387,7 @@ function refreshTitle() {
   $("btn-puzzles").textContent = `☠ LETHAL PUZZLES ${progress.puzzlesSolved.length}/${PUZZLES.length}`;
   $("btn-daily").textContent = progress.dailyWon === todayKey() ? "📅 DAILY DUEL ✓" : "📅 DAILY DUEL";
   $("btn-endless").textContent = progress.stats.endlessBest > 0
-    ? `♾ ENDLESS ASCENT · BEST ${progress.stats.endlessBest}` : "♾ ENDLESS ASCENT";
+    ? `♾ ENDLESS INTRIGUE · BEST ${progress.stats.endlessBest}` : "♾ ENDLESS INTRIGUE";
 }
 
 function toTitle() {
@@ -400,7 +400,7 @@ function toTitle() {
 $("btn-campaign").addEventListener("click", () => {
   startAmbient(); sfx.pick();
   mode = "campaign";
-  if (progress.beaten >= WARDENS.length) {
+  if (progress.beaten >= CHAMPIONS.length) {
     progress = { ...freshProgress(), difficulty: progress.difficulty, puzzlesSolved: progress.puzzlesSolved,
       dailyWon: progress.dailyWon, stats: progress.stats, seenTutorial: true,
       relics: progress.relics.filter((id) => PUZZLE_RELIC_MILESTONES.some((m) => m.relicId === id)) };
@@ -411,7 +411,7 @@ $("btn-campaign").addEventListener("click", () => {
 $("btn-quick").addEventListener("click", () => {
   startAmbient(); sfx.pick();
   mode = "quick";
-  startDuel(Math.floor(Math.random() * WARDENS.length));
+  startDuel(Math.floor(Math.random() * CHAMPIONS.length));
 });
 $("btn-puzzles").addEventListener("click", () => {
   sfx.pick();
@@ -447,6 +447,7 @@ document.querySelectorAll(".diff-btn").forEach((btn) => {
 $("btn-how").addEventListener("click", () => { sfx.pick(); showScreen("how"); });
 $("btn-how-back").addEventListener("click", () => { sfx.pick(); toTitle(); });
 $("btn-clash").addEventListener("click", clash);
+$("btn-blood").addEventListener("click", payBlood);
 $("btn-undo").addEventListener("click", () => { undoAllPlays(duel); selectedUid = null; sfx.returnCard(); render(); });
 $("btn-mute").addEventListener("click", () => { toggleMute(); render(); });
 $("btn-next-warden").addEventListener("click", () => {
@@ -457,8 +458,8 @@ $("btn-next-warden").addEventListener("click", () => {
     else startPuzzle(next);
   }
   else if (mode === "endless") { endless.floor++; startEndlessFloor(); }
-  else if (mode === "quick" || mode === "daily") { mode = "quick"; startDuel(Math.floor(Math.random() * WARDENS.length)); }
-  else if (progress.beaten >= WARDENS.length) toTitle();
+  else if (mode === "quick" || mode === "daily") { mode = "quick"; startDuel(Math.floor(Math.random() * CHAMPIONS.length)); }
+  else if (progress.beaten >= CHAMPIONS.length) toTitle();
   else startDuel(progress.beaten);
 });
 $("btn-win-title").addEventListener("click", toTitle);
@@ -470,6 +471,24 @@ $("btn-retry").addEventListener("click", () => {
 });
 $("btn-loss-title").addEventListener("click", toTitle);
 
+/** 🩸 BLOOD PRICE button/key: pay 2 HP for +1 Influence (3x per turn). */
+function payBlood() {
+  if (!duel || duel.phase !== "planning") return;
+  startAmbient();
+  if (payBloodPrice(duel)) {
+    progress.stats.bloodPrices = (progress.stats.bloodPrices || 0) + 1;
+    saveProgress();
+    sfx.hurt();
+    showToast(`🩸 BLOOD PRICE paid — −2♥, +1⚡ (${duel.bloodPriceUsed}/3 this turn)`);
+    render();
+  } else {
+    showToast(duel.difficulty === "puzzle" ? "No Blood Price in puzzles — Influence is fixed"
+      : duel.player.hp <= 2 ? "Too little blood left to pay"
+      : "Blood Price spent this turn (3/3) — clash to refresh");
+    sfx.laneLose();
+  }
+}
+
 window.addEventListener("keydown", (ev) => {
   const key = ev.key.toLowerCase();
   if (key === "m") { toggleMute(); render(); return; }
@@ -480,6 +499,7 @@ window.addEventListener("keydown", (ev) => {
   } else if (key === "q") handlers.onLaneClick(0);
   else if (key === "w") handlers.onLaneClick(1);
   else if (key === "e") handlers.onLaneClick(2);
+  else if (key === "b") payBlood();
   else if (key === "enter") clash();
   else if (key === "u") { undoAllPlays(duel); selectedUid = null; render(); }
   else if (key === "escape") { selectedUid = null; render(); }
@@ -487,21 +507,23 @@ window.addEventListener("keydown", (ev) => {
 
 // ---- deterministic screenshot states (?shot=cover|title|puzzle|puzzles|collection|win|loss) ----
 function shotCover() {
-  // ECLIPSE TURN vs the final Warden, a RADIANT fused card on the table.
+  // COUP TURN vs the final Champion, a GILDED fused card on the table.
   mode = "campaign";
-  wardenIndex = WARDENS.length - 1;
+  wardenIndex = CHAMPIONS.length - 1;
   progress = { ...freshProgress(), beaten: 11, difficulty: "inferno", seenTutorial: true,
     relics: RELICS.slice(0, 11).map((r) => r.id) };
-  duel = createDuel({ warden: WARDENS[11], relics: progress.relics, rng: seededRng(20261218), difficulty: "inferno" });
+  duel = createDuel({ warden: CHAMPIONS[11], relics: progress.relics, rng: seededRng(20261218), difficulty: "inferno" });
   duel.turn = 8;
   duel.eclipse = true;
   duel.shattered = true;
   duel.cursedLane = 1;
   duel.warden = { ...duel.warden, pattern: "aggro" };
   duel.fusionsThisTurn = 1;
+  duel.bloodPriceUsed = 2;
+  duel.stats.bloodPrices = 2;
   duel.player.hp = 24; duel.enemy.hp = 21;
   duel.player.maxEnergy = 8; duel.player.energy = 6;
-  duel.taunt = "You cracked my lantern — now the bridge itself bites back!";
+  duel.taunt = "You cracked my crown — now the throne steps bite back!";
   duel.player.hand = ["eclipse-dragon", "deep-siren", "hollow-stag", "zenith-queen", "flare-fox"].map(instantiate);
   duel.player.hand[0].kindled = true; duel.player.hand[0].power += 2;
   duel.enemy.hand = ["briar-cub", "vine-archer", "moss-golem", "comet-child"].map(instantiate);
@@ -523,7 +545,7 @@ function shotCover() {
 
 function shotPuzzle() {
   mode = "puzzle";
-  puzzleIndex = 19; // 20 · ECLIPSE FUSION, mid-solution
+  puzzleIndex = 19; // 20 · COUP FUSION, mid-solution
   duel = createPuzzleDuel(PUZZLES[puzzleIndex]);
   const move = (cardId, lane) => {
     const idx = duel.player.hand.findIndex((c) => c.id === cardId);
@@ -561,7 +583,7 @@ function shotCollection() {
 
 function shotWin() {
   mode = "campaign";
-  duel = createDuel({ warden: WARDENS[10], rng: seededRng(7) });
+  duel = createDuel({ warden: CHAMPIONS[10], rng: seededRng(7) });
   duel.turn = 6;
   duel.stats = { lanesWon: 11, lanesLost: 4, combosHit: 5, biggestHit: 14, damageDealt: 40, overkills: 2 };
   showScreen("win");
@@ -569,7 +591,7 @@ function shotWin() {
 }
 
 function shotLoss() {
-  duel = createDuel({ warden: WARDENS[8], rng: seededRng(9) });
+  duel = createDuel({ warden: CHAMPIONS[8], rng: seededRng(9) });
   duel.turn = 7;
   duel.stats = { lanesWon: 6, lanesLost: 12, combosHit: 3, biggestHit: 7, damageDealt: 24, overkills: 0 };
   showScreen("loss");

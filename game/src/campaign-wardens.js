@@ -1,149 +1,149 @@
-// campaign-wardens.js — the twelve Warden bosses, their decks, portraits,
+// campaign-wardens.js — the twelve Champion bosses, their decks, portraits,
 // taunts, intent patterns, the three-step difficulty ladder, the draft pool
-// and the sixteen relics (12 from Wardens, 4 from Lethal Puzzle milestones).
+// and the sixteen relics (12 from Champions, 4 from Lethal Puzzle milestones).
 // All names and art are original.
 
-export const WARDENS = [
+export const CHAMPIONS = [
   {
-    id: "nib", name: "NIB, THE CANDLE THIEF", title: "Steals light, fears the dark",
-    hp: 24, energyBonus: 0, skill: 0.35, pattern: "spread", face: "🕯️", hue: "#ff9a3d", accessory: "candle",
+    id: "nib", name: "PIP, THE KEY THIEF", title: "Steals keys, fears locked doors",
+    hp: 24, energyBonus: 0, skill: 0.35, pattern: "spread", face: "🗝️", hue: "#e8b13d", accessory: "key",
     deckSuits: ["ember", "ember", "star"],
-    taunts: ["That lantern? Mine now.", "Ooh, shiny. Hand it over!", "I only borrowed the moon. Twice."],
-    winLine: "Nib scampers off, pockets full of sparks.",
-    loseLine: "Nib blows out your lantern and giggles away.",
+    taunts: ["That key? Mine now.", "Ooh, shiny. Hand it over!", "I only borrowed the crown jewels. Twice."],
+    winLine: "Pip scampers off, pockets full of keys.",
+    loseLine: "Pip locks you in the cellar and giggles away.",
   },
   {
-    id: "brine", name: "CAPTAIN BRINE", title: "Admiral of the drowned market",
-    hp: 28, energyBonus: 0, skill: 0.55, pattern: "guard", face: "🌊", hue: "#2fb9ff", accessory: "wave",
+    id: "brine", name: "DUCHESS VELVET", title: "She smiles. Then the knives come out",
+    hp: 28, energyBonus: 0, skill: 0.55, pattern: "guard", face: "🎭", hue: "#7a86ff", accessory: "mask",
     deckSuits: ["tide", "tide", "ember"],
-    taunts: ["The tide takes every lantern, sailor.", "Counter THIS, landlubber!", "My market sells drowned stars."],
-    winLine: "Brine salutes and sinks beneath the stalls.",
-    loseLine: "Brine hangs your lantern from her mast.",
+    taunts: ["Smile, darling. The court is watching.", "Counter THIS, usurper!", "My salon sells secrets. Yours, soon."],
+    winLine: "Duchess Velvet curtseys and vanishes behind the curtain.",
+    loseLine: "Duchess Velvet has you quietly removed from court.",
   },
   {
-    id: "moth", name: "MADAME MOTH", title: "She collects porch lights and promises",
+    id: "moth", name: "MADAME MOTH", title: "She collects masks and promises",
     hp: 30, energyBonus: 0, skill: 0.58, pattern: "bait", face: "🦋", hue: "#d9a8ff", accessory: "wings",
     deckSuits: ["star", "star", "thorn"],
-    taunts: ["Darling, your lantern matches my wings.", "I only steal lights nobody misses. Yours, soon.", "Flutter closer. The dark is soft."],
+    taunts: ["Darling, your mask matches my wings.", "I only steal faces nobody misses. Yours, soon.", "Flutter closer. The dark is soft."],
     winLine: "Madame Moth curtseys and flutters into the rafters.",
-    loseLine: "Madame Moth pins your lantern to her collection board.",
+    loseLine: "Madame Moth pins your mask to her collection board.",
   },
   {
-    id: "cinder", name: "GRANDPA CINDER", title: "He lit the first lantern. He'll snuff yours",
-    hp: 33, energyBonus: 0, skill: 0.62, pattern: "aggro", face: "🔥", hue: "#ff6a2f", accessory: "flame",
+    id: "cinder", name: "GENERAL SCARLET", title: "He won every war. He wants the throne",
+    hp: 33, energyBonus: 0, skill: 0.62, pattern: "aggro", face: "⚔️", hue: "#ff4d5e", accessory: "sword",
     deckSuits: ["ember", "ember", "thorn"],
-    taunts: ["Back in my day, lanterns feared ME.", "Sit. Burn. Learn.", "Your light smells… undercooked."],
-    winLine: "Grandpa Cinder chuckles and banks his fire.",
-    loseLine: "Grandpa Cinder toasts marshmallows on your lantern.",
+    taunts: ["Back in my day, kings feared ME.", "Sit. Burn. Learn.", "Your claim smells… undercooked."],
+    winLine: "General Scarlet salutes and sheathes his sword.",
+    loseLine: "General Scarlet marches over your claim.",
   },
   {
-    id: "bellkeeper", name: "THE BELLKEEPER", title: "He rings the drowned bell at eclipse",
-    hp: 35, energyBonus: 0, skill: 0.66, pattern: "guard", face: "🔔", hue: "#3fd2c9", accessory: "bell",
+    id: "bellkeeper", name: "THE CHANCELLOR", title: "He counts every vote. Twice",
+    hp: 35, energyBonus: 0, skill: 0.66, pattern: "guard", face: "📜", hue: "#c9a86a", accessory: "scroll",
     deckSuits: ["tide", "tide", "star"],
-    taunts: ["Hear it? The bell counts your turns.", "Every fourth toll, the wheel turns backward.", "I guard the deep. The deep guards me."],
-    winLine: "The Bellkeeper bows; somewhere below, the bell falls silent.",
-    loseLine: "The Bellkeeper tolls once for your lantern.",
+    taunts: ["Hear it? The court counts your turns.", "Every fourth vote, the wheel turns backward.", "I guard the ledger. The ledger guards me."],
+    winLine: "The Chancellor bows; somewhere below, a ledger closes.",
+    loseLine: "The Chancellor strikes your name from the roll.",
   },
   {
-    id: "briar", name: "MOTHER BRIAR", title: "She prunes heroes like hedges",
+    id: "briar", name: "MOTHER BRIAR", title: "She prunes courtiers like hedges",
     hp: 37, energyBonus: 1, skill: 0.7, pattern: "stack", face: "🌹", hue: "#58d977", accessory: "rose",
     deckSuits: ["thorn", "thorn", "tide"],
-    taunts: ["Grow, little weed. Then be pruned.", "Every thorn here knows your name.", "My garden eats lanterns, dear."],
+    taunts: ["Grow, little weed. Then be pruned.", "Every thorn here knows your name.", "My garden eats courtiers, dear."],
     winLine: "Mother Briar bows and blooms open the gate.",
-    loseLine: "Mother Briar plants your lantern in her hedge.",
+    loseLine: "Mother Briar plants your claim in her hedge.",
   },
   {
-    id: "drowned", name: "THE DROWNED QUEEN", title: "Her crown rusts. Her grudge doesn't",
-    hp: 39, energyBonus: 1, skill: 0.78, pattern: "guard", face: "👑", hue: "#3fd2c9", accessory: "crown",
+    id: "drowned", name: "THE VEILED QUEEN", title: "Her face is hidden. Her grudge isn't",
+    hp: 39, energyBonus: 1, skill: 0.78, pattern: "guard", face: "🎭", hue: "#7a86ff", accessory: "mask",
     deckSuits: ["tide", "tide", "star"],
-    taunts: ["Kneel, or the deep kneels you.", "Every lantern I drowned still glows below.", "The court of tides finds you… dry."],
-    winLine: "The Drowned Queen rises, nods, and lets you pass.",
-    loseLine: "The Drowned Queen adds your lantern to her sunken court.",
+    taunts: ["Kneel, or the veil kneels you.", "Every face I veiled still whispers below.", "The court of veils finds you… exposed."],
+    winLine: "The Veiled Queen rises, nods, and lets you pass.",
+    loseLine: "The Veiled Queen adds your mask to her silent court.",
   },
   {
-    id: "comet", name: "CAPTAIN COMET", title: "Fastest lantern-thief in the falling sky",
-    hp: 41, energyBonus: 1, skill: 0.82, pattern: "aggro", face: "☄️", hue: "#ffb03a", accessory: "comet",
+    id: "comet", name: "THE GILDED CAPTAIN", title: "Fastest blade in the palace guard",
+    hp: 41, energyBonus: 1, skill: 0.82, pattern: "aggro", face: "🛡️", hue: "#ffc93d", accessory: "sword",
     deckSuits: ["star", "ember", "ember"],
-    taunts: ["Blink and your light is in my cargo hold!", "I outran the eclipse. Twice. Today.", "Speed, Lanternbearer. Can you counter speed?"],
-    winLine: "Captain Comet salutes and streaks off into the dark.",
-    loseLine: "Captain Comet tows your lantern behind his tail.",
+    taunts: ["Blink and your claim is in my custody!", "I outran the coup. Twice. Today.", "Speed, Usurper. Can you counter speed?"],
+    winLine: "The Gilded Captain salutes and steps aside.",
+    loseLine: "The Gilded Captain escorts you to the gate. Permanently.",
   },
   {
-    id: "eclipse", name: "SISTER ECLIPSE", title: "She collects unlit moons",
+    id: "eclipse", name: "SISTER HOLLOW", title: "She collects abdicated crowns",
     hp: 43, energyBonus: 0, skill: 0.85, pattern: "bait", face: "🌑", hue: "#c792ff", accessory: "moon",
     deckSuits: ["star", "star", "thorn"],
-    taunts: ["Your light is a loan. I collect.", "Even stars kneel to the dark.", "Count your suits. I already have."],
-    winLine: "Sister Eclipse returns one stolen moon.",
-    loseLine: "Sister Eclipse shelves your lantern with the moons.",
+    taunts: ["Your crown is a loan. I collect.", "Even sovereigns kneel to the hollow.", "Count your suits. I already have."],
+    winLine: "Sister Hollow returns one abdicated crown.",
+    loseLine: "Sister Hollow shelves your crown with the others.",
   },
   {
     id: "hollow", name: "THE HOLLOW KING", title: "An empty throne, a full grudge",
     hp: 46, energyBonus: 1, skill: 0.92, pattern: "stack", face: "🦌", hue: "#a8e63d", accessory: "antler",
     deckSuits: ["thorn", "ember", "star"],
-    taunts: ["My kingdom is ash. Yours will match.", "Bow to the hollow, Lanternbearer.", "I wore a crown of light once. Once."],
-    winLine: "The Hollow King crumbles into kindling and ash.",
-    loseLine: "The Hollow King wears your lantern as his new crown.",
+    taunts: ["My kingdom is hollow. Yours will match.", "Bow to the hollow, Usurper.", "I wore the crown once. Once."],
+    winLine: "The Hollow King crumbles into velvet and dust.",
+    loseLine: "The Hollow King wears your claim as his new crown.",
   },
   {
-    id: "ash-admiral", name: "THE ASH ADMIRAL", title: "His fleet burned. He kept the flags",
-    hp: 49, energyBonus: 1, skill: 0.95, pattern: "aggro", face: "⚓", hue: "#ff8a5c", accessory: "anchor",
+    id: "ash-admiral", name: "LORD REGENT ASH", title: "He rules in the king's name. Only in name",
+    hp: 49, energyBonus: 1, skill: 0.95, pattern: "aggro", face: "♟️", hue: "#ff8a5c", accessory: "goblet",
     deckSuits: ["ember", "ember", "tide"],
-    taunts: ["All hands: take that lantern by storm.", "I have burned better lights than yours, sailor.", "The eclipse is just another tide. I ride it."],
-    winLine: "The Ash Admiral strikes his colours and drifts away.",
-    loseLine: "The Ash Admiral flies your lantern from his flagship.",
+    taunts: ["All hands: take that throne by decree.", "I have buried better claims than yours, usurper.", "The coup is just another vote. I rig it."],
+    winLine: "Lord Regent Ash signs his abdication and drifts away.",
+    loseLine: "Lord Regent Ash rules on. In your name, ironically.",
   },
   {
-    id: "warden", name: "THE LANTERN WARDEN", title: "Keeper of the last light",
-    hp: 52, energyBonus: 1, skill: 1.0, pattern: "bait", face: "🏮", hue: "#ffd76a", accessory: "lantern",
+    id: "warden", name: "THE HOLLOW SOVEREIGN", title: "Keeper of the empty throne",
+    hp: 52, energyBonus: 1, skill: 1.0, pattern: "bait", face: "👑", hue: "#ffd76a", accessory: "crown",
     deckSuits: ["ember", "tide", "thorn", "star"],
-    taunts: ["Every lantern falls. Yours is next.", "I have read your hand since birth.", "Light all four suits — if you dare."],
-    winLine: "The Warden kneels. The last light is yours.",
-    loseLine: "The Warden adds your lantern to the wall of fallen lights.",
+    taunts: ["Every claimant falls. You are next.", "I have read your hand since birth.", "Play all four factions — if you dare."],
+    winLine: "The Sovereign kneels. The hollow throne is yours.",
+    loseLine: "The Sovereign adds your mask to the wall of fallen claimants.",
   },
 ];
 
 /**
- * The difficulty ladder. KINDLED is a gentler first climb, BLAZING is the
- * intended duel, INFERNO gives every Warden more health, an extra
- * lanternlight and near-perfect intent — and you less health to spare.
+ * The difficulty ladder. ANOINTED is a gentler first climb, BLAZING is the
+ * intended duel, INFERNO gives every Champion more health, an extra
+ * Influence and near-perfect intent — and you less health to spare.
  */
 export const DIFFICULTIES = [
-  { id: "kindled", label: "🕯 KINDLED", hpMult: 0.85, energyBonus: 0, skillDelta: -0.15, playerHp: 34 },
-  { id: "blazing", label: "🔥 BLAZING", hpMult: 1.0, energyBonus: 0, skillDelta: 0, playerHp: 30 },
-  { id: "inferno", label: "🌋 INFERNO", hpMult: 1.2, energyBonus: 1, skillDelta: 0.1, playerHp: 28 },
+  { id: "kindled", label: "⚜ COURTLY", hpMult: 0.85, energyBonus: 0, skillDelta: -0.15, playerHp: 34 },
+  { id: "blazing", label: "⚔ RUTHLESS", hpMult: 1.0, energyBonus: 0, skillDelta: 0, playerHp: 30 },
+  { id: "inferno", label: "☠ REGICIDE", hpMult: 1.2, energyBonus: 1, skillDelta: 0.1, playerHp: 28 },
 ];
 export const difficultyById = (id) => DIFFICULTIES.find((d) => d.id === id) || DIFFICULTIES[1];
 
-/** Each Warden's OATH — the promise shown on the duel table all fight long. */
+/** Each Champion's OATH — the promise shown on the duel table all fight long. */
 export const OATHS = {
-  nib: "OATH: steal the light, fear the dark", brine: "OATH: the tide collects every lantern",
-  moth: "OATH: every porch light is hers", cinder: "OATH: snuff what he once lit",
-  bellkeeper: "OATH: toll the wheel backward", briar: "OATH: prune every hero",
-  drowned: "OATH: drown the court in rust", comet: "OATH: outrun the eclipse",
-  eclipse: "OATH: collect every unlit moon", hollow: "OATH: fill the empty throne",
-  "ash-admiral": "OATH: burn the fleet, keep the flags", warden: "OATH: no lantern leaves the wall",
+  nib: "OATH: steal the keys, fear locked doors", brine: "OATH: smile while the knives come out",
+  moth: "OATH: every mask is hers", cinder: "OATH: take the throne by force",
+  bellkeeper: "OATH: count every vote twice", briar: "OATH: prune every courtier",
+  drowned: "OATH: never show her face", comet: "OATH: guard the gate, fast",
+  eclipse: "OATH: collect every abdicated crown", hollow: "OATH: fill the empty throne",
+  "ash-admiral": "OATH: rule in another's name", warden: "OATH: no claimant leaves the wall",
 };
 
 export const RELICS = [
-  { id: "ember-heart", name: "EMBER HEART", text: "Your Ember cards gain +1 power.", icon: "▲" },
-  { id: "tide-pearl", name: "TIDE PEARL", text: "Heal 2 at the start of every turn.", icon: "●" },
-  { id: "kindle-crown", name: "KINDLE CROWN", text: "Win 2+ lanes in a clash: +1 light next turn.", icon: "♛" },
-  { id: "thorn-crown", name: "THORN CROWN", text: "Guard effects block +2 more.", icon: "◆" },
-  { id: "tide-chalice", name: "TIDE CHALICE", text: "Draw up to 6 cards every turn.", icon: "🍶" },
-  { id: "star-compass", name: "STAR COMPASS", text: "Combos grant +2 extra power.", icon: "✦" },
-  { id: "overkill-lens", name: "OVERKILL LENS", text: "LANTERN SURGE triggers at margin 5, +4 dmg.", icon: "◎" },
-  { id: "golden-wick", name: "GOLDEN WICK", text: "+1 lanternlight every turn.", icon: "☀" },
-  { id: "eclipse-charm", name: "ECLIPSE CHARM", text: "On ECLIPSE turns your counters gain +4 instead of +2.", icon: "🌑" },
-  { id: "fusion-core", name: "FUSION CORE", text: "You may FUSE twice each turn.", icon: "✺" },
-  { id: "radiant-prism", name: "RADIANT PRISM", text: "Radiant (fused) cards gain +3 power.", icon: "◇" },
-  { id: "star-sigil", name: "STAR SIGIL", text: "Star cards gain +2 power instead of +1.", icon: "✧" },
-  { id: "ember-fang", name: "EMBER FANG", text: "Your Strike effects deal +1 damage.", icon: "▲" },
-  { id: "thorn-heart", name: "THORN HEART", text: "Your Thorns reflect +2 damage.", icon: "❀" },
-  { id: "tide-ward", name: "TIDE WARD", text: "You take 2 less damage from each lost lane.", icon: "●" },
-  { id: "dawn-lantern", name: "DAWN LANTERN", text: "+6 max HP; heal 2 when you win 2+ lanes.", icon: "🏮" },
+  { id: "ember-heart", name: "BLADE HEART", text: "Your Blade cards gain +1 power.", icon: "▲" },
+  { id: "tide-pearl", name: "VEIL PEARL", text: "Heal 2 at the start of every turn.", icon: "●" },
+  { id: "kindle-crown", name: "USURPER'S CROWN", text: "Win 2+ lanes in a clash: +1 Influence next turn.", icon: "♛" },
+  { id: "thorn-crown", name: "IVY CROWN", text: "Guard effects block +2 more.", icon: "◆" },
+  { id: "tide-chalice", name: "VEILED CHALICE", text: "Draw up to 6 cards every turn.", icon: "🍶" },
+  { id: "star-compass", name: "CROWN COMPASS", text: "Combos grant +2 extra power.", icon: "✦" },
+  { id: "overkill-lens", name: "ROYAL LENS", text: "ROYAL SURGE triggers at margin 5, +4 dmg.", icon: "◎" },
+  { id: "golden-wick", name: "GOLDEN SEAL", text: "+1 Influence every turn.", icon: "☀" },
+  { id: "eclipse-charm", name: "COUP CHARM", text: "On COUP turns your counters gain +4 instead of +2.", icon: "🌑" },
+  { id: "fusion-core", name: "GILDED CORE", text: "You may FUSE twice each turn.", icon: "✺" },
+  { id: "radiant-prism", name: "GILDED PRISM", text: "Gilded (fused) cards gain +3 power.", icon: "◇" },
+  { id: "star-sigil", name: "CROWN SIGIL", text: "Crown cards gain +2 power instead of +1.", icon: "✧" },
+  { id: "ember-fang", name: "BLADE FANG", text: "Your Strike effects deal +1 damage.", icon: "▲" },
+  { id: "thorn-heart", name: "IVY HEART", text: "Your Thorns reflect +2 damage.", icon: "❀" },
+  { id: "tide-ward", name: "VEIL WARD", text: "You take 2 less damage from each lost lane.", icon: "●" },
+  { id: "dawn-lantern", name: "HOLLOW CROWN", text: "+6 max HP; heal 2 when you win 2+ lanes.", icon: "👑" },
 ];
 
-/** Relics 13–16 are earned at Lethal Puzzle milestones, not from Wardens. */
+/** Relics 13–16 are earned at Lethal Puzzle milestones, not from Champions. */
 export const PUZZLE_RELIC_MILESTONES = [
   { solved: 6, relicId: "ember-fang" },
   { solved: 12, relicId: "thorn-heart" },
@@ -164,7 +164,7 @@ export const DRAFT_POOL = [
   "furnace-knight", "ice-warden", "venom-rose", "eclipse-dancer",
 ];
 
-/** Original hooded-Warden portrait as inline SVG, recoloured per Warden. */
+/** Original hooded-Champion portrait as inline SVG, recoloured per Champion. */
 export function wardenPortraitSvg(warden, shattered = false) {
   const c = warden.hue;
   const extras = {
@@ -180,6 +180,11 @@ export function wardenPortraitSvg(warden, shattered = false) {
     bell: `<path d="M50 6 Q66 18 66 36 L72 46 L28 46 L34 36 Q34 18 50 6Z" fill="#ffc93d" stroke="#b8860b" stroke-width="2.5"/><circle cx="50" cy="52" r="6" fill="#e08a00"/><path d="M14 84 Q32 72 50 84 Q68 96 86 84 L86 100 L14 100Z" fill="#1577c4" opacity=".8"/>`,
     comet: `<circle cx="74" cy="26" r="13" fill="#fff3c4"/><path d="M64 18 L22 4 L58 30 L18 26 L60 38 Z" fill="#ffb03a" opacity=".9"/>`,
     anchor: `<circle cx="78" cy="16" r="7" fill="none" stroke="#e8dcff" stroke-width="4"/><path d="M78 23 L78 58 M62 38 L94 38 M60 48 Q62 66 78 66 Q94 66 96 48 M60 48 L54 42 M60 48 L66 42 M96 48 L90 42 M96 48 L102 42" stroke="#e8dcff" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
+    key: `<circle cx="76" cy="22" r="11" fill="none" stroke="#ffc93d" stroke-width="5"/><path d="M76 33 L76 62 M76 50 L88 50 M76 62 L90 62" stroke="#ffc93d" stroke-width="5" stroke-linecap="round"/>`,
+    mask: `<path d="M58 18 Q78 8 94 20 Q92 44 76 54 Q60 44 58 18Z" fill="#e8dcff"/><ellipse cx="70" cy="30" rx="5" ry="3.5" fill="#160b2e"/><ellipse cx="84" cy="30" rx="5" ry="3.5" fill="#160b2e"/><path d="M68 44 Q76 48 84 44" stroke="#c21847" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    sword: `<path d="M84 4 L90 40 L80 48 L72 38 Z" fill="#e8dcff"/><rect x="66" y="46" width="26" height="7" rx="3" transform="rotate(38 79 49)" fill="#ffc93d"/><path d="M72 56 L62 68" stroke="#8a5a2a" stroke-width="6" stroke-linecap="round"/>`,
+    scroll: `<rect x="64" y="14" width="26" height="40" rx="5" fill="#fff6e0"/><path d="M70 24 L84 24 M70 32 L84 32 M70 40 L80 40" stroke="#8a7a5a" stroke-width="3" stroke-linecap="round"/><circle cx="84" cy="50" r="6" fill="#c21847"/>`,
+    goblet: `<path d="M64 14 L92 14 Q90 36 78 38 Q66 36 64 14Z" fill="#ffc93d"/><rect x="75" y="38" width="6" height="16" fill="#e08a00"/><rect x="64" y="54" width="28" height="6" rx="3" fill="#ffc93d"/><circle cx="78" cy="24" r="5" fill="#c21847"/>`,
   };
   return `<svg viewBox="0 0 100 100" aria-hidden="true">
     <rect width="100" height="100" fill="#1d1238"/>

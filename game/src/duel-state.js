@@ -1,13 +1,13 @@
 // duel-state.js — the duel state machine: turns, energy, playing cards to
 // lanes, resolving the CLASH lane by lane, effects, and win/loss detection.
 
-import { buildPlayerDeck, buildWardenDeck, drawCards } from "./deck-building.js";
+import { buildPlayerDeck, buildChampionDeck, drawCards } from "./deck-building.js";
 import { effectTotal, evaluateCombos, guardFrom, lanePower, overkillRule, rallyFrom } from "./combo-rules.js";
-import { chooseWardenIntent, pickTaunt } from "./warden-ai.js";
-import { fuseCards, instantiate, isEclipseTurn } from "./cards-and-suits.js";
+import { chooseChampionIntent, pickTaunt } from "./warden-ai.js";
+import { fuseCards, instantiate, isCoupTurn } from "./cards-and-suits.js";
 import { difficultyById } from "./campaign-wardens.js";
 
-export const LANE_NAMES = ["EMBER GATE", "MOON BRIDGE", "THORN STAIR"];
+export const LANE_NAMES = ["VELVET GALLERY", "THRONE STEPS", "IVY STAIR"];
 export const LANE_KEYS = ["Q", "W", "E"];
 export const MAX_CARDS_PER_LANE = 3;
 
@@ -23,10 +23,10 @@ export function createDuel({ warden, draftedCardIds = [], relics = [], rng = Mat
   const playerMaxHp = diff.playerHp + (relics.includes("dawn-lantern") ? 6 : 0);
   const state = {
     warden: scaled, relics, rng, difficulty: diff.id,
-    turn: 0, eclipse: false, fusionsThisTurn: 0, shattered: false, cursedLane: null,
+    turn: 0, eclipse: false, fusionsThisTurn: 0, bloodPriceUsed: 0, shattered: false, cursedLane: null,
     phase: "planning", // planning | clashing | won | lost
     player: { hp: playerStartHp ?? playerMaxHp, maxHp: playerMaxHp, energy: 0, maxEnergy: 0, deck: buildPlayerDeck(draftedCardIds, rng), hand: [], discard: [], burn: 0, kindleBonus: 0, frozen: 0 },
-    enemy: { hp: scaled.hp, maxHp: scaled.hp, energy: 0, maxEnergy: 0, deck: buildWardenDeck(scaled, rng), hand: [], discard: [], burn: 0, frozen: 0 },
+    enemy: { hp: scaled.hp, maxHp: scaled.hp, energy: 0, maxEnergy: 0, deck: buildChampionDeck(scaled, rng), hand: [], discard: [], burn: 0, frozen: 0 },
     lanes: LANE_NAMES.map((name) => ({ name, playerCards: [], enemyCards: [] })),
     taunt: pickTaunt(scaled, rng),
     stats: { lanesWon: 0, lanesLost: 0, combosHit: 0, biggestHit: 0, damageDealt: 0, overkills: 0 },
@@ -39,7 +39,7 @@ export function createDuel({ warden, draftedCardIds = [], relics = [], rng = Mat
 }
 
 /**
- * A LETHAL PUZZLE duel: fixed hand, fixed lanternlight, the foe's intent
+ * A LETHAL PUZZLE duel: fixed hand, fixed Influence, the foe's intent
  * already committed face-up, exactly one clash to deal lethal damage.
  */
 export function createPuzzleDuel(puzzle, rng = Math.random) {
@@ -51,7 +51,7 @@ export function createPuzzleDuel(puzzle, rng = Math.random) {
   };
   return {
     warden: foe, relics: [], rng, difficulty: "puzzle", puzzle,
-    turn: puzzle.eclipse ? 4 : 1, eclipse: !!puzzle.eclipse, fusionsThisTurn: 0, shattered: false, cursedLane: null,
+    turn: puzzle.eclipse ? 4 : 1, eclipse: !!puzzle.eclipse, fusionsThisTurn: 0, bloodPriceUsed: 0, shattered: false, cursedLane: null,
     phase: "planning",
     player: { hp: 30, maxHp: 30, energy: puzzle.energy, maxEnergy: puzzle.energy, deck: [], hand: puzzle.hand.map(instantiate), discard: [], burn: 0, kindleBonus: 0, frozen: 0 },
     enemy: { hp: puzzle.foeHp, maxHp: puzzle.foeHp, energy: 0, maxEnergy: 0, deck: [], hand: [], discard: [], burn: 0, frozen: 0 },
@@ -62,7 +62,7 @@ export function createPuzzleDuel(puzzle, rng = Math.random) {
   };
 }
 
-/** Energy curve: 3, 4, 5, 6, 7… plus relic/Warden bonuses, minus freeze. */
+/** Energy curve: 3, 4, 5, 6, 7… plus relic/Champion bonuses, minus freeze. */
 export function energyForTurn(turn, bonus = 0) {
   return Math.min(3 + turn - 1, 7) + bonus;
 }
@@ -71,8 +71,9 @@ export function startTurn(state) {
   state.turn++;
   state.phase = "planning";
   state.lastClash = null;
-  state.eclipse = isEclipseTurn(state.turn);
+  state.eclipse = isCoupTurn(state.turn);
   state.fusionsThisTurn = 0;
+  state.bloodPriceUsed = 0;
   const p = state.player, e = state.enemy;
   p.maxEnergy = Math.max(1, energyForTurn(state.turn, state.relics.includes("golden-wick") ? 1 : 0)
     + (p.kindleBonus || 0) - (p.frozen || 0));
@@ -86,8 +87,8 @@ export function startTurn(state) {
   const handTarget = state.relics.includes("tide-chalice") ? 6 : 5;
   drawCards(p, Math.max(0, handTarget - p.hand.length), state.rng);
   drawCards(e, Math.max(0, 5 - e.hand.length), state.rng);
-  // The Warden commits face-up FIRST — the readable intent you counter.
-  const intent = chooseWardenIntent(state);
+  // The Champion commits face-up FIRST — the readable intent you counter.
+  const intent = chooseChampionIntent(state);
   for (const move of intent) {
     e.hand = e.hand.filter((c) => c.uid !== move.card.uid);
     state.lanes[move.lane].enemyCards.push(move.card);
@@ -140,14 +141,14 @@ export function undoAllPlays(state) {
   }
 }
 
-/** Fusions allowed per turn (FUSION CORE relic raises it to two). */
+/** Fusions allowed per turn (GILDED CORE relic raises it to two). */
 export function fusionLimit(state) {
   return state.relics.includes("fusion-core") ? 2 : 1;
 }
 
 /**
- * FUSION: merge two same-suit hand cards into one RADIANT card in hand.
- * Fusing itself costs 1 lanternlight; the Radiant card costs its own to play.
+ * FUSION: merge two same-suit hand cards into one GILDED card in hand.
+ * Fusing itself costs 1 Influence; the Gilded card costs its own to play.
  */
 export function fuseHandCards(state, uidA, uidB) {
   if (state.phase !== "planning" || state.fusionsThisTurn >= fusionLimit(state)) return null;
@@ -162,6 +163,27 @@ export function fuseHandCards(state, uidA, uidB) {
   state.fusionsThisTurn++;
   state.stats.fusions = (state.stats.fusions || 0) + 1;
   return fused;
+}
+
+/** BLOOD PRICE cap: at most three payments per turn (6 HP for 3 Influence). */
+export const BLOOD_PRICE_MAX = 3;
+export const BLOOD_PRICE_HP = 2;
+
+/**
+ * 🩸 BLOOD PRICE — the Hollow Court's signature bargain: pay 2 HP to gain
+ * +1 Influence, up to 3x per turn. A real decision under face-up intent:
+ * buy the exact card that flips a lane, and bleed for it. Never in puzzles
+ * (their Influence is fixed by design) and never below 1 HP.
+ */
+export function payBloodPrice(state) {
+  if (state.phase !== "planning" || state.difficulty === "puzzle") return false;
+  if ((state.bloodPriceUsed || 0) >= BLOOD_PRICE_MAX) return false;
+  if (state.player.hp <= BLOOD_PRICE_HP) return false;
+  state.player.hp -= BLOOD_PRICE_HP;
+  state.player.energy += 1;
+  state.bloodPriceUsed = (state.bloodPriceUsed || 0) + 1;
+  state.stats.bloodPrices = (state.stats.bloodPrices || 0) + 1;
+  return true;
 }
 
 export function allPlayedCards(state) {
@@ -208,13 +230,13 @@ export function resolveClash(state) {
     if (pp > ep) {
       result = "won";
       lanesWonThisClash++;
-      // KINDLED EVOLUTION: lane-winning cards return ★ KINDLED (+2 power).
+      // ANOINTED EVOLUTION: lane-winning cards return ★ ANOINTED (+2 power).
       for (const c of lane.playerCards) if (!c.kindled) { c.kindled = true; c.power += 2; report.kindled = (report.kindled || 0) + 1; }
       const strike = effectTotal(lane.playerCards, "strike");
       damage = Math.max(0, pp - ep
         + strike + (strike > 0 && state.relics.includes("ember-fang") ? 1 : 0)
         - guardFrom(lane.enemyCards));
-      // LANTERN SURGE: a wide lane win overkills for bonus damage + heal.
+      // ROYAL SURGE: a wide lane win overkills for bonus damage + heal.
       if (pp - ep >= surge.margin) {
         overkill = true;
         damage += surge.bonus;
@@ -242,7 +264,7 @@ export function resolveClash(state) {
       state.stats.lanesLost++;
       const enemyLeech = effectTotal(lane.enemyCards, "leech");
       if (enemyLeech) e.hp = Math.min(e.maxHp, e.hp + enemyLeech);
-      // Your thorns reflect damage at the Warden when their lane falls.
+      // Your thorns reflect damage at the Champion when their lane falls.
       const thorns = effectTotal(lane.playerCards, "thorns");
       const reflected = thorns + (thorns > 0 && state.relics.includes("thorn-heart") ? 2 : 0);
       if (reflected) { e.hp -= reflected; report.enemyDamage += reflected; }
@@ -257,7 +279,7 @@ export function resolveClash(state) {
   if (state.eclipse) state.stats.eclipses = (state.stats.eclipses || 0) + 1;
   state.stats.damageDealt += report.enemyDamage;
 
-  // End-of-clash effects from every card that was played (Radiant = both).
+  // End-of-clash effects from every card that was played (Gilded = both).
   const heal = effectTotal(played, "heal");
   if (heal) { p.hp = Math.min(p.maxHp, p.hp + heal); report.healed += heal; }
   report.drew += effectTotal(played, "draw");
@@ -285,7 +307,7 @@ export function resolveClash(state) {
 
   state.stats.kindled = (state.stats.kindled || 0) + (report.kindled || 0);
 
-  // SHATTERED LANTERN — boss phase: at half health the Warden's lantern
+  // SHATTERED CROWN — boss phase: at half health the Champion's crown
   // cracks, one lane turns CURSED (your counters bite back there) and the
   // intent turns aggro. Once per duel, never in puzzles.
   report.shattered = false;

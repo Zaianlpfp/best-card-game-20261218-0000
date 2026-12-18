@@ -1,4 +1,4 @@
-// warden-ai.js — the Warden's brain. It commits face-up intent cards with
+// warden-ai.js — the Champion's brain. It commits face-up intent cards with
 // real logic shaped by its intent PATTERN: spread (threaten every lane),
 // stack (crush one lane), guard (turtle behind Guard/Heal), aggro (raw
 // power + Strike) or bait (cheap lures whose counter is expensive).
@@ -9,7 +9,7 @@ export function pickTaunt(warden, rng = Math.random) {
   return warden.taunts[Math.floor(rng() * warden.taunts.length)];
 }
 
-/** Score one candidate placement; higher is better for the Warden. */
+/** Score one candidate placement; higher is better for the Champion. */
 function scorePlacement(state, card, laneIndex, alreadyInLane) {
   const e = state.enemy, p = state.player;
   let score = card.power * 2 - card.cost;               // raw efficiency
@@ -25,19 +25,19 @@ function scorePlacement(state, card, laneIndex, alreadyInLane) {
   if (card.effectKind === "heal" && e.hp < e.maxHp * 0.6) score += 4;
   if (card.effectKind === "burn") score += 2;
   if (card.suit === "star") score += 1;                  // wild is hard to counter
-  // High-skill Wardens bait: a lone cheap card whose counter is expensive.
+  // High-skill Champions bait: a lone cheap card whose counter is expensive.
   if (state.warden.skill >= 0.8 && card.cost <= 2 && alreadyInLane === 0) score += 2;
-  // On Eclipse turns the wheel reverses — clever Wardens lean on wild Star.
+  // On Coup turns the wheel reverses — clever Champions lean on wild Crown.
   if (state.eclipse && card.suit === "star") score += 3;
   return score;
 }
 
 /**
- * Choose the Warden's face-up intent for this turn: greedily spend its energy
- * on the best-scoring placements. Low-skill Wardens add noise (readable,
- * beatable); the final Warden plays near-optimally. Returns [{card, lane}].
+ * Choose the Champion's face-up intent for this turn: greedily spend its energy
+ * on the best-scoring placements. Low-skill Champions add noise (readable,
+ * beatable); the final Champion plays near-optimally. Returns [{card, lane}].
  */
-export function chooseWardenIntent(state) {
+export function chooseChampionIntent(state) {
   const rng = state.rng || Math.random;
   let energy = state.enemy.energy;
   const hand = [...state.enemy.hand];

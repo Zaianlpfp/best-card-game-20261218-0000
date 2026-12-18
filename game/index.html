@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LANTERNFALL: ECLIPSE OATH — Shattered Wardens, Cursed Lanes, Kindled Cards</title>
+<title>HOLLOW CROWN: BLOOD PRICE — Pay Blood for Power, Shatter the Champion, Claim the Throne</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,12 +15,12 @@
     <section id="screen-title" class="screen">
       <div id="title-fan" aria-hidden="true"></div>
       <div id="title-core">
-        <div id="title-kicker">✦ ECLIPSE OATH ✦ SHATTER THE WARDEN · SURVIVE THE CURSED LANE</div>
-        <h1 id="title-logo">LANTERN<span>FALL</span></h1>
-        <p id="title-tag">Read the Warden's hand. Counter every lane. At half health their lantern <b>SHATTERS</b> —<br>one lane turns cursed, your counters bite back, and your winning cards evolve ★ KINDLED.</p>
+        <div id="title-kicker">🩸 BLOOD PRICE — PAY 2♥ FOR +1 INFLUENCE ✦ SHATTER THE CHAMPION</div>
+        <h1 id="title-logo">HOLLOW<span>CROWN</span></h1>
+        <p id="title-tag">Read the Champion's hand. Counter every lane. Short on Influence? Pay the <b>🩸 BLOOD PRICE</b>:<br>2♥ for +1⚡, up to 3× a turn. At half health the Champion <b>SHATTERS</b> — one lane turns cursed.</p>
         <nav id="title-menu">
-          <button id="btn-campaign" class="menu-btn primary">⚔ CAMPAIGN — 12 WARDENS</button>
-          <button id="btn-endless" class="menu-btn">♾ ENDLESS ASCENT</button>
+          <button id="btn-campaign" class="menu-btn primary">⚔ CAMPAIGN — 12 CHAMPIONS</button>
+          <button id="btn-endless" class="menu-btn">♾ ENDLESS INTRIGUE</button>
           <button id="btn-quick" class="menu-btn">✦ QUICK DUEL</button>
           <button id="btn-puzzles" class="menu-btn">☠ LETHAL PUZZLES</button>
           <button id="btn-daily" class="menu-btn">📅 DAILY DUEL</button>
@@ -29,12 +29,12 @@
         </nav>
         <div id="difficulty-row" aria-label="Difficulty ladder">
           <span id="difficulty-label">DIFFICULTY</span>
-          <button class="diff-btn" data-diff="kindled">🕯 KINDLED</button>
-          <button class="diff-btn" data-diff="blazing">🔥 BLAZING</button>
-          <button class="diff-btn" data-diff="inferno">🌋 INFERNO</button>
+          <button class="diff-btn" data-diff="kindled">⚜ COURTLY</button>
+          <button class="diff-btn" data-diff="blazing">⚔ RUTHLESS</button>
+          <button class="diff-btn" data-diff="inferno">☠ REGICIDE</button>
         </div>
         <div id="title-map" aria-label="Campaign map"></div>
-        <div id="title-foot">Drag, click, or keys 1–7 + Q/W/E + Enter · FUSE: select a card, click a same-suit card · M mute · saved on this device</div>
+        <div id="title-foot">Drag, click, or keys 1–7 + Q/W/E + Enter · B = 🩸 BLOOD PRICE (−2♥ +1⚡) · FUSE same-suit cards · M mute</div>
       </div>
     </section>
 
@@ -50,15 +50,15 @@
     <section id="screen-how" class="screen hidden">
       <h2 class="screen-heading">HOW THE DUEL WORKS</h2>
       <div id="how-grid">
-        <div class="how-card"><h3>1 · READ THE INTENT</h3><p>The Warden plays face-up into 3 lanes first. You see every card you must beat — no guessing, pure counter-play.</p></div>
-        <div class="how-card"><h3>2 · SPEND LANTERNLIGHT</h3><p>Drag a card onto a lane, click card then lane, or keys 1–7 then Q / W / E. Energy refills and grows each turn. Click a played card to take it back.</p></div>
-        <div class="how-card"><h3>3 · CLASH!</h3><p>Higher lane power wins the lane and deals the difference as damage. Win a lane by 8+ for a <b>LANTERN SURGE</b>: +3 damage and heal 1.</p></div>
-        <div class="how-card"><h3>THE SUIT TRIANGLE</h3><p><b class="c-ember">▲ Ember</b> burns <b class="c-thorn">◆ Thorn</b> · <b class="c-thorn">◆ Thorn</b> drinks <b class="c-tide">● Tide</b> · <b class="c-tide">● Tide</b> drowns <b class="c-ember">▲ Ember</b>. A countering card gains <b>+2 power</b>. <b class="c-star">✦ Star</b> is wild: +1 anywhere.</p></div>
-        <div class="how-card"><h3>🌑 ECLIPSE TURN</h3><p>Every <b>4th turn</b> the counter wheel <b>reverses</b>: Ember burns Tide, Tide drinks Thorn, Thorn eats Ember. The banner warns you a turn ahead — plan your counters around the dark.</p></div>
-        <div class="how-card"><h3>✦ FUSION — RADIANT CARDS</h3><p>Select a hand card, then click a <b>same-suit</b> card: for 1⚡ they fuse into one <b>RADIANT</b> card — combined power +2, both effects, one lane slot. Once per turn. Built to trigger LANTERN SURGE.</p></div>
-        <div class="how-card"><h3>COMBOS — FIVE WAYS</h3><p><b>CHAIN</b> 3 of one suit +5 · <b>RUN</b> costs 1-2-3 or 2-3-4 +5 · <b>TRIANGLE</b> Ember+Tide+Thorn +6 · <b>FULL LANTERN</b> all 4 suits +9 and heal 3 · <b>RADIANT FUSION</b> +2. Combos stack — watch the live preview.</p></div>
-        <div class="how-card"><h3>💥 SHATTERED LANTERN</h3><p>At <b>half health</b> every Warden <b>SHATTERS</b>: portrait cracks, intent turns aggro, and one lane turns <b>☠ CURSED</b> — there your counters <b>lose 2 power</b> instead of gaining it and Star goes dark. Re-plan the whole table.</p></div>
-        <div class="how-card"><h3>★ KINDLED EVOLUTION</h3><p>Cards that <b>win their lane</b> return <b>★ KINDLED</b>: +2 power and a gold frame for the rest of the duel. Feed your best cards early — your deck remembers who won. 96 cards · 12 Wardens · 16 relics · 24 puzzles · Endless Ascent.</p></div>
+        <div class="how-card"><h3>1 · READ THE INTENT</h3><p>The Champion plays face-up into 3 lanes first. You see every card you must beat — no guessing, pure counter-play.</p></div>
+        <div class="how-card"><h3>2 · SPEND INFLUENCE — OR BLOOD</h3><p>Drag a card onto a lane, click card then lane, or keys 1–7 then Q / W / E. Influence refills and grows each turn. <b>🩸 BLOOD PRICE:</b> pay <b>2♥ for +1⚡</b>, up to 3× a turn (button or key <b>B</b>) — buy the exact play that flips a lane, if your heart can afford it.</p></div>
+        <div class="how-card"><h3>3 · CLASH!</h3><p>Higher lane power wins the lane and deals the difference as damage. Win a lane by 8+ for a <b>👑 ROYAL SURGE</b>: +3 damage and heal 1.</p></div>
+        <div class="how-card"><h3>THE SUIT TRIANGLE</h3><p><b class="c-ember">▲ Blade</b> cuts <b class="c-thorn">◆ Ivy</b> · <b class="c-thorn">◆ Ivy</b> chokes <b class="c-tide">● Veil</b> · <b class="c-tide">● Veil</b> smothers <b class="c-ember">▲ Blade</b>. A countering card gains <b>+2 power</b>. <b class="c-star">✦ Crown</b> is wild: +1 anywhere.</p></div>
+        <div class="how-card"><h3>♟ COUP TURN</h3><p>Every <b>4th turn</b> the counter wheel <b>reverses</b>: Blade cuts Veil, Veil smothers Ivy, Ivy chokes Blade. The banner warns you a turn ahead — plan your counters around the coup.</p></div>
+        <div class="how-card"><h3>✦ FUSION — GILDED CARDS</h3><p>Select a hand card, then click a <b>same-suit</b> card: for 1⚡ they fuse into one <b>GILDED</b> card — combined power +2, both effects, one lane slot. Once per turn. Built to trigger ROYAL SURGE.</p></div>
+        <div class="how-card"><h3>COMBOS — FIVE WAYS</h3><p><b>CHAIN</b> 3 of one suit +5 · <b>RUN</b> costs 1-2-3 or 2-3-4 +5 · <b>TRIANGLE</b> Blade+Veil+Ivy +6 · <b>FULL COURT</b> all 4 factions +9 and heal 3 · <b>GILDED FUSION</b> +2. Combos stack — watch the live preview.</p></div>
+        <div class="how-card"><h3>💥 SHATTERED CROWN</h3><p>At <b>half health</b> every Champion's crown <b>SHATTERS</b>: portrait cracks, intent turns aggro, and one lane turns <b>☠ CURSED</b> — there your counters <b>lose 2 power</b> instead of gaining it and Crown goes dark. Re-plan the whole table.</p></div>
+        <div class="how-card"><h3>★ ANOINTED EVOLUTION</h3><p>Cards that <b>win their lane</b> return <b>★ ANOINTED</b>: +2 power and a gold frame for the rest of the duel. Feed your best cards early — your deck remembers who won. 96 cards · 12 Champions · 16 relics · 24 puzzles · Endless Intrigue.</p></div>
       </div>
       <button id="btn-how-back" class="menu-btn primary">← BACK TO TITLE</button>
     </section>
@@ -69,13 +69,13 @@
       <header id="warden-bar">
         <div id="warden-portrait"></div>
         <div id="warden-info">
-          <div id="warden-name">WARDEN</div>
+          <div id="warden-name">CHAMPION</div>
           <div class="hp-row"><div class="hp-bar enemy"><div id="warden-hp-fill" class="hp-fill"></div><span id="warden-hp-text" class="hp-text">30 / 30</span></div></div>
           <div id="warden-status" class="status-line"></div>
         </div>
         <div id="taunt-bubble"></div>
         <div id="enemy-hand-zone">
-          <div class="zone-label">WARDEN HAND</div>
+          <div class="zone-label">CHAMPION HAND</div>
           <div id="enemy-hand"></div>
         </div>
         <div id="turn-badge"><span id="turn-label">TURN</span><span id="turn-number">1</span></div>
@@ -89,18 +89,19 @@
 
       <footer id="player-bar">
         <div id="player-info">
-          <div id="player-name">YOU · LANTERNBEARER</div>
+          <div id="player-name">YOU · THE USURPER</div>
           <div class="hp-row"><div class="hp-bar player"><div id="player-hp-fill" class="hp-fill"></div><span id="player-hp-text" class="hp-text">30 / 30</span></div></div>
-          <div id="energy-row"><span id="energy-label">LANTERNLIGHT</span><span id="energy-pips"></span><span id="energy-text">3 / 3</span></div>
+          <div id="energy-row"><span id="energy-label">INFLUENCE</span><span id="energy-pips"></span><span id="energy-text">3 / 3</span></div>
           <div id="player-status" class="status-line"></div>
         </div>
         <div id="hand-zone">
           <div id="hand"></div>
-          <div id="hand-hint">Drag/click card → lane · keys 1–7 + Q/W/E · select + same-suit card = ✦ FUSE (1⚡) · Enter = CLASH</div>
+          <div id="hand-hint">Drag/click → lane · 1–7 + Q/W/E · ✦ FUSE same-faction (1⚡) · B = 🩸 BLOOD PRICE · Enter = CLASH</div>
         </div>
         <div id="action-zone">
           <div id="pile-counts"></div>
           <button id="btn-undo">↩ UNDO</button>
+        <button id="btn-blood" title="Blood Price (B): pay 2 HP for +1 Influence, up to 3x per turn">🩸 BLOOD PRICE −2♥ +1⚡</button>
           <button id="btn-clash">⚔ CLASH!</button>
         </div>
       </footer>
@@ -116,15 +117,15 @@
       <h3 id="draft-heading">DRAFT — CHOOSE 1 CARD FOR YOUR DECK</h3>
       <div id="draft-row"></div>
       <div id="win-buttons">
-        <button id="btn-next-warden" class="menu-btn primary">NEXT WARDEN →</button>
+        <button id="btn-next-warden" class="menu-btn primary">NEXT CHAMPION →</button>
         <button id="btn-win-title" class="menu-btn">TITLE</button>
       </div>
     </section>
 
     <!-- ======== LOSS SCREEN ======== -->
     <section id="screen-loss" class="screen hidden">
-      <div id="loss-lantern" aria-hidden="true"><svg viewBox="0 0 100 100"><rect x="34" y="14" width="32" height="8" rx="3" fill="#8a7a5a"/><path d="M30 24 Q50 16 70 24 L74 66 Q50 78 26 66 Z" fill="#3a2c5e" stroke="#8a7a5a" stroke-width="3"/><path d="M50 34 Q58 46 50 56 Q42 46 50 34Z" fill="#5a4a7a"/><rect x="38" y="72" width="24" height="7" rx="3" fill="#8a7a5a"/><path d="M50 79 L50 92" stroke="#c21847" stroke-width="4" stroke-linecap="round"/></svg></div>
-      <h2 id="loss-heading">THE LANTERN GOES DARK</h2>
+      <div id="loss-lantern" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M14 74 L10 34 L34 52 L50 22 L66 52 L90 34 L86 74 Z" fill="#5a4a7a" stroke="#8a7a5a" stroke-width="3"/><path d="M50 22 L44 44 L58 56 L48 74" stroke="#e8dcff" stroke-width="3" fill="none"/><rect x="14" y="74" width="72" height="9" rx="3" fill="#8a7a5a"/><path d="M50 83 L50 95" stroke="#c21847" stroke-width="4" stroke-linecap="round"/></svg></div>
+      <h2 id="loss-heading">THE THRONE STAYS EMPTY</h2>
       <p id="loss-sub"></p>
       <div id="loss-stats"></div>
       <div id="loss-tip"></div>
@@ -141,10 +142,10 @@
       <div id="collection-achievements"></div>
       <div id="collection-filters">
         <button class="collection-filter diff-btn" data-suit="all">ALL 96</button>
-        <button class="collection-filter diff-btn" data-suit="ember">▲ EMBER</button>
-        <button class="collection-filter diff-btn" data-suit="tide">● TIDE</button>
-        <button class="collection-filter diff-btn" data-suit="thorn">◆ THORN</button>
-        <button class="collection-filter diff-btn" data-suit="star">✦ STAR</button>
+        <button class="collection-filter diff-btn" data-suit="ember">▲ BLADE</button>
+        <button class="collection-filter diff-btn" data-suit="tide">● VEIL</button>
+        <button class="collection-filter diff-btn" data-suit="thorn">◆ IVY</button>
+        <button class="collection-filter diff-btn" data-suit="star">✦ CROWN</button>
         <button id="btn-collection-back" class="menu-btn primary">← TITLE</button>
       </div>
       <div id="collection-relics"></div>
@@ -154,13 +155,13 @@
     <!-- ======== FIRST-TIME TUTORIAL OVERLAY ======== -->
     <div id="tutorial-overlay" class="hidden">
       <div id="tutorial-card">
-        <h2>🏮 WELCOME, LANTERNBEARER</h2>
-        <div class="tut-step"><b>1 · READ</b> — the Warden plays face-up into 3 lanes. Counter each lane: ▲ Ember burns ◆ Thorn, ◆ Thorn drinks ● Tide, ● Tide drowns ▲ Ember (+2 power). ✦ Star is wild.</div>
-        <div class="tut-step"><b>2 · PLAY</b> — drag or click cards into lanes, then <b>CLASH!</b> Higher lane power deals the difference. Win a lane by 8+ for a LANTERN SURGE.</div>
-        <div class="tut-step"><b>3 · ✦ FUSE</b> — select a card, click a same-suit card: they merge into a RADIANT card (1⚡, once per turn).</div>
-        <div class="tut-step"><b>4 · 🌑 ECLIPSE</b> — every 4th turn the counter wheel reverses. Watch for the warning banner!</div>
-        <div class="tut-step"><b>5 · 💥 SHATTER</b> — at half health the Warden shatters: one lane turns ☠ CURSED and your counters bite back there. Lane winners evolve ★ KINDLED (+2).</div>
-        <button id="btn-tutorial-start" class="menu-btn primary">LIGHT THE LANTERN →</button>
+        <h2>👑 WELCOME, USURPER</h2>
+        <div class="tut-step"><b>1 · READ</b> — the Champion plays face-up into 3 lanes. Counter each lane: ▲ Blade cuts ◆ Ivy, ◆ Ivy chokes ● Veil, ● Veil smothers ▲ Blade (+2 power). ✦ Crown is wild.</div>
+        <div class="tut-step"><b>2 · PLAY</b> — drag or click cards into lanes, then <b>CLASH!</b> Higher lane power deals the difference. Win a lane by 8+ for a ROYAL SURGE.</div>
+        <div class="tut-step"><b>3 · ✦ FUSE</b> — select a card, click a same-suit card: they merge into a GILDED card (1⚡, once per turn).</div>
+        <div class="tut-step"><b>4 · ♟ COUP</b> — every 4th turn the counter wheel reverses. Watch for the warning banner!</div>
+        <div class="tut-step"><b>5 · 💥 SHATTER + 🩸 BLOOD PRICE</b> — at half health the Champion shatters: one lane turns ☠ CURSED. Short on Influence? Pay <b>2♥ for +1⚡</b> (button or <b>B</b>, 3×/turn). Lane winners evolve ★ ANOINTED (+2).</div>
+        <button id="btn-tutorial-start" class="menu-btn primary">CLAIM THE THRONE →</button>
       </div>
     </div>
 

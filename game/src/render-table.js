@@ -2,9 +2,9 @@
 // cost/power/suit shapes, the three lanes with live power totals, HP and
 // energy bars, the combo preview banner, title fan and campaign map.
 
-import { CARD_POOL, SUITS, SUIT_ORDER, cardArtSvg, instantiate, isEclipseWarningTurn, suitShapeSvg, suitCounters } from "./cards-and-suits.js";
-import { OATHS, RELICS, WARDENS, wardenPortraitSvg } from "./campaign-wardens.js";
-import { LANE_KEYS, allPlayedCards, laneTotals } from "./duel-state.js";
+import { CARD_POOL, SUITS, SUIT_ORDER, cardArtSvg, instantiate, isCoupWarningTurn, suitShapeSvg, suitCounters } from "./cards-and-suits.js";
+import { OATHS, RELICS, CHAMPIONS, wardenPortraitSvg } from "./campaign-wardens.js";
+import { BLOOD_PRICE_MAX, LANE_KEYS, LANE_NAMES, allPlayedCards, laneTotals } from "./duel-state.js";
 import { evaluateCombos, overkillRule } from "./combo-rules.js";
 
 const $ = (id) => document.getElementById(id);
@@ -32,8 +32,8 @@ export function cardElement(card, { keyTag = null, classes = "", compact = false
     <div class="card-art">${cardArtSvg(card)}
       <span class="suit-tag">${suitShapeSvg(card.suit)}${SUITS[card.suit].name}</span>
     </div>
-    ${card.radiant ? `<span class="radiant-tag">✦ RADIANT</span>` : ""}
-    ${card.kindled ? `<span class="kindled-tag">★ KINDLED +2</span>` : ""}
+    ${card.radiant ? `<span class="radiant-tag">✦ GILDED</span>` : ""}
+    ${card.kindled ? `<span class="kindled-tag">♛ ANOINTED +2</span>` : ""}
     <div class="card-effect">${card.effectShort}</div>
     <div class="power-badge"><small>PWR</small>${card.power}</div>`;
   return el;
@@ -42,7 +42,7 @@ export function cardElement(card, { keyTag = null, classes = "", compact = false
 export function cardBackElement() {
   const el = document.createElement("div");
   el.className = "card-back";
-  el.textContent = "🏮";
+  el.textContent = "👑";
   return el;
 }
 
@@ -68,11 +68,11 @@ export function renderTitleFan(fanCards) {
 export function renderCampaignMap(progress) {
   const map = $("title-map");
   map.innerHTML = "";
-  WARDENS.forEach((w, i) => {
+  CHAMPIONS.forEach((w, i) => {
     const node = document.createElement("div");
     const state = i < progress.beaten ? "beaten" : i === progress.beaten ? "current" : "locked";
     node.className = `map-node ${state}`;
-    node.innerHTML = `<span class="map-face">${i < progress.beaten ? "✓" : w.face}</span>${w.name.split(",")[0]}<br>${w.hp} HP`;
+    node.innerHTML = `<span class="map-face">${i < progress.beaten ? "✓" : w.face}</span>${w.name.split(",")[0].replace(/^THE /, "")}<br>${w.hp} HP`;
     map.appendChild(node);
   });
 }
@@ -84,22 +84,22 @@ function hpBar(fillEl, textEl, hp, maxHp) {
 
 function statusText(side, isPlayer) {
   const bits = [];
-  if (side.burn > 0) bits.push(`🔥 burn ${side.burn}`);
-  if (side.frozen > 0) bits.push(`❄ frozen −${side.frozen} energy`);
+  if (side.burn > 0) bits.push(`☠ poison ${side.burn}`);
+  if (side.frozen > 0) bits.push(`🎭 banished −${side.frozen} Influence`);
   return bits.join(" · ");
 }
 
-/** ECLIPSE TURN banner: the reversed wheel, announced loud and clear. */
-export function renderEclipseBanner(state) {
+/** COUP TURN banner: the reversed wheel, announced loud and clear. */
+export function renderCoupBanner(state) {
   const el = $("eclipse-banner");
   if (state.shattered) {
-    el.innerHTML = `💥 SHATTERED — ${["EMBER GATE", "MOON BRIDGE", "THORN STAIR"][state.cursedLane]} CURSED: counters −2 there${state.eclipse ? " · 🌑 ECLIPSE: wheel reversed" : ""}!`;
+    el.innerHTML = `💥 SHATTERED CROWN — ${LANE_NAMES[state.cursedLane]} CURSED: counters −2 there${state.eclipse ? " · ♟ COUP: wheel reversed" : ""}!`;
     el.className = "shatter-on";
   } else if (state.eclipse) {
-    el.innerHTML = `🌑 ECLIPSE TURN — THE WHEEL REVERSES! ▲ Ember burns ● Tide · ● Tide drinks ◆ Thorn · ◆ Thorn eats ▲ Ember`;
+    el.innerHTML = `♟ COUP TURN — THE WHEEL REVERSES! ▲ Blade cuts ● Veil · ● Veil smothers ◆ Ivy · ◆ Ivy chokes ▲ Blade`;
     el.className = "eclipse-on";
-  } else if (isEclipseWarningTurn(state.turn) && state.difficulty !== "puzzle") {
-    el.innerHTML = `🌒 The moon darkens… ECLIPSE next turn — counters will reverse!`;
+  } else if (isCoupWarningTurn(state.turn) && state.difficulty !== "puzzle") {
+    el.innerHTML = `♟ The court whispers… COUP next turn — counters will reverse!`;
     el.className = "eclipse-warn";
   } else {
     el.innerHTML = "";
@@ -118,7 +118,7 @@ export function renderDuel(state, ui, handlers) {
   hpBar($("warden-hp-fill"), $("warden-hp-text"), e.hp, e.maxHp);
   $("warden-status").textContent = statusText(e, false)
     || `${OATHS[state.warden.id] || state.warden.title}${state.warden.pattern ? ` · intent: ${state.warden.pattern.toUpperCase()}` : ""}`;
-  renderEclipseBanner(state);
+  renderCoupBanner(state);
   $("taunt-bubble").textContent = `“${state.taunt}”`;
   const enemyHand = $("enemy-hand");
   enemyHand.innerHTML = "";
@@ -140,7 +140,7 @@ export function renderDuel(state, ui, handlers) {
       <div class="lane-head"><span class="lane-name">${state.cursedLane === i ? "☠ CURSED · " : ""}${lane.name}</span><span class="lane-key">${LANE_KEYS[i]}</span></div>
       <div class="lane-side enemy-side">
         <div class="lane-power ${totals[i].enemy > totals[i].player ? "leading" : totals[i].enemy < totals[i].player ? "trailing" : ""}">
-          <div class="pow-num">${totals[i].enemy}</div><div class="pow-label">WARDEN</div></div>
+          <div class="pow-num">${totals[i].enemy}</div><div class="pow-label">CHAMPION</div></div>
         <div class="lane-cards enemy-cards"></div>
       </div>
       <div class="lane-side player-side">
@@ -177,7 +177,9 @@ export function renderDuel(state, ui, handlers) {
   renderComboBanner(state);
   hpBar($("player-hp-fill"), $("player-hp-text"), p.hp, p.maxHp);
   $("player-status").textContent = statusText(p, true)
-    || (state.relics.length ? `Relics: ${state.relics.length} ✦` : "Counter the intent, then CLASH!");
+    || ((state.bloodPriceUsed || 0) > 0
+      ? `🩸 Blood Price ×${state.bloodPriceUsed} this turn · Relics ${state.relics.length} ✦`
+      : state.relics.length ? `Relics: ${state.relics.length} ✦` : "Counter the intent, then CLASH!");
   const pips = $("energy-pips");
   pips.innerHTML = "";
   for (let i = 0; i < p.maxEnergy; i++) {
@@ -200,7 +202,7 @@ export function renderDuel(state, ui, handlers) {
       ui.justDealt ? "dealt" : "",
     ].join(" ");
     const el = cardElement(card, { keyTag: i + 1, classes });
-    if (fuseTarget) el.title = `Click to FUSE with ${selectedCard.name} (1⚡) into a RADIANT card`;
+    if (fuseTarget) el.title = `Click to FUSE with ${selectedCard.name} (1⚡) into a GILDED card`;
     if (ui.justDealt) el.style.animationDelay = `${i * 0.09}s`;
     el.addEventListener("click", () => handlers.onHandCard(card.uid));
     // Drag-and-drop: drag the card onto a lane (click/keys still work).
@@ -219,16 +221,26 @@ export function renderDuel(state, ui, handlers) {
   });
   $("pile-counts").innerHTML = `🂠 DECK ${p.deck.length}<br>♻ DISCARD ${p.discard.length}`;
   $("btn-clash").disabled = state.phase !== "planning";
+  const bloodBtn = $("btn-blood");
+  if (bloodBtn) {
+    const left = BLOOD_PRICE_MAX - (state.bloodPriceUsed || 0);
+    bloodBtn.textContent = state.difficulty === "puzzle"
+      ? "🩸 BLOOD PRICE — LOCKED"
+      : `🩸 BLOOD PRICE −2♥→+1⚡ ×${left}`;
+    bloodBtn.disabled = state.phase !== "planning" || state.difficulty === "puzzle"
+      || left <= 0 || p.hp <= 2;
+    bloodBtn.classList.toggle("paid", (state.bloodPriceUsed || 0) > 0);
+  }
 }
 
 function renderComboBanner(state) {
   const banner = $("combo-banner");
   const played = allPlayedCards(state);
   const { combos, bonusPower } = evaluateCombos(played, state.relics);
-  // LANTERN SURGE preview: a lane currently winning by the surge margin.
+  // ROYAL SURGE preview: a lane currently winning by the surge margin.
   const surge = overkillRule(state.relics);
   const surgeReady = laneTotals(state).some((t) => t.player - t.enemy >= surge.margin);
-  const surgeChip = surgeReady ? `<span class="combo-chip surge">🏮 LANTERN SURGE +${surge.bonus}♥</span>` : "";
+  const surgeChip = surgeReady ? `<span class="combo-chip surge">👑 ROYAL SURGE +${surge.bonus}♥</span>` : "";
   if (combos.length) {
     banner.innerHTML = combos.map((c) =>
       `<span class="combo-chip ${c.lantern ? "lantern" : ""}">✦ ${c.label} +${c.bonus}</span>`).join("")
@@ -237,9 +249,9 @@ function renderComboBanner(state) {
   } else if (played.length) {
     const suits = [...new Set(played.map((c) => SUITS[c.suit].name))].join(" + ");
     banner.innerHTML = surgeChip
-      + `<span class="combo-hint">Played: ${suits} — add suits for CHAIN · RUN · TRIANGLE · FULL LANTERN combos</span>`;
+      + `<span class="combo-hint">Played: ${suits} — add factions for CHAIN · RUN · TRIANGLE · FULL COURT combos</span>`;
   } else {
-    banner.innerHTML = `<span class="combo-hint">COMBOS: CHAIN +5 · RUN +5 · TRIANGLE +6 · FULL LANTERN +9 · RADIANT FUSION +2 · select a card + same-suit card to FUSE ✦ · lane win by ${surge.margin}+ = SURGE</span>`;
+    banner.innerHTML = `<span class="combo-hint">COMBOS: CHAIN +5 · RUN +5 · TRIANGLE +6 · FULL COURT +9 · GILDED +2 · FUSE same-faction ✦ · 🩸 BLOOD PRICE −2♥ +1⚡ (B) · win by ${surge.margin}+ = SURGE</span>`;
   }
 }
 
@@ -266,7 +278,7 @@ export function renderPuzzleWin(puzzle, solvedCount, total) {
   $("win-heading").textContent = "☠ LETHAL!";
   $("win-sub").textContent = `${puzzle.name} solved — ${puzzle.foe} falls in a single clash. (${solvedCount} / ${total} puzzles)`;
   $("relic-banner").textContent = solvedCount >= total
-    ? `🏮 ALL ${total} LETHAL PUZZLES SOLVED — LANTERN MASTER!`
+    ? `👑 ALL ${total} LETHAL PUZZLES SOLVED — MASTER OF THE HOLLOW COURT!`
     : `☠ PUZZLE ${solvedCount} OF ${total} COMPLETE`;
   $("draft-heading").style.display = "none";
   $("draft-row").innerHTML = "";
@@ -276,8 +288,8 @@ export function renderPuzzleWin(puzzle, solvedCount, total) {
 /** Puzzle failure reuses the loss screen with the surviving HP. */
 export function renderPuzzleFail(puzzle, foeHpLeft) {
   $("loss-heading").textContent = "NOT LETHAL";
-  $("loss-sub").textContent = `${puzzle.foe} survives with ${foeHpLeft} ♥ — the lantern flickers, but the puzzle resets.`;
-  $("loss-tip").innerHTML = `WARDEN'S LESSON — ${puzzle.hint}`;
+  $("loss-sub").textContent = `${puzzle.foe} survives with ${foeHpLeft} ♥ — the court laughs, but the puzzle resets.`;
+  $("loss-tip").innerHTML = `CHAMPION'S LESSON — ${puzzle.hint}`;
   $("loss-stats").innerHTML = [
     [puzzle.foeHp, "LETHAL DAMAGE NEEDED"],
     [foeHpLeft, "HP LEFT STANDING"],
@@ -285,30 +297,30 @@ export function renderPuzzleFail(puzzle, foeHpLeft) {
   $("btn-retry").textContent = "↻ RETRY THE PUZZLE";
 }
 
-export function renderWin(state, draftCards, relic, isFinalWarden, handlers, opts = {}) {
+export function renderWin(state, draftCards, relic, isFinalChampion, handlers, opts = {}) {
   $("win-heading").textContent = opts.heading || "VICTORY!";
   $("win-sub").textContent = opts.sub
     || `${state.warden.winLine} (Turn ${state.turn} · ${state.stats.lanesWon} lanes won · biggest hit ${state.stats.biggestHit})`;
   $("relic-banner").textContent = opts.banner
-    || (relic ? `${relic.icon} RELIC CLAIMED: ${relic.name} — ${relic.text}` : "🏮 THE LAST LANTERN IS LIT — CAMPAIGN COMPLETE!");
-  $("draft-heading").style.display = isFinalWarden ? "none" : "";
+    || (relic ? `${relic.icon} RELIC CLAIMED: ${relic.name} — ${relic.text}` : "👑 THE HOLLOW THRONE IS YOURS — CAMPAIGN COMPLETE!");
+  $("draft-heading").style.display = isFinalChampion ? "none" : "";
   const row = $("draft-row");
   row.innerHTML = "";
-  if (!isFinalWarden) {
+  if (!isFinalChampion) {
     draftCards.forEach((card) => {
       const el = cardElement(card);
       el.addEventListener("click", () => handlers.onDraftPick(card, el));
       row.appendChild(el);
     });
   }
-  $("btn-next-warden").textContent = opts.nextLabel || (isFinalWarden ? "TITLE" : "NEXT WARDEN →");
+  $("btn-next-warden").textContent = opts.nextLabel || (isFinalChampion ? "TITLE" : "NEXT CHAMPION →");
 }
 
 export function renderLoss(state, opts = {}) {
-  $("loss-heading").textContent = opts.heading || "THE LANTERN GOES DARK";
+  $("loss-heading").textContent = opts.heading || "THE THRONE STAYS EMPTY";
   $("btn-retry").textContent = opts.retryLabel || "↻ RETRY THE DUEL";
   $("loss-sub").textContent = opts.sub || state.warden.loseLine;
-  $("loss-tip").innerHTML = `WARDEN'S LESSON — counter the triangle: <b class="c-ember">▲ Ember burns ◆ Thorn</b> · <b class="c-thorn">◆ Thorn drinks ● Tide</b> · <b class="c-tide">● Tide drowns ▲ Ember</b> · <b class="c-star">✦ Star is wild</b>. Stack CHAIN + RUN + FULL LANTERN to flip a losing turn.`;
+  $("loss-tip").innerHTML = `CHAMPION'S LESSON — counter the triangle: <b class="c-ember">▲ Blade cuts ◆ Ivy</b> · <b class="c-thorn">◆ Ivy chokes ● Veil</b> · <b class="c-tide">● Veil smothers ▲ Blade</b> · <b class="c-star">✦ Crown is wild</b>. Stack CHAIN + RUN + FULL COURT — or pay the 🩸 BLOOD PRICE — to flip a losing turn.`;
   $("loss-stats").innerHTML = [
     [state.turn, "TURNS SURVIVED"],
     [state.stats.lanesWon, "LANES WON"],
@@ -330,14 +342,14 @@ export function showToast(text) {
 export function achievementsFor(progress) {
   const st = progress.stats || {};
   return [
-    { icon: "🕯", name: "FIRST LIGHT", desc: "Win a duel", done: (st.won || 0) >= 1 },
-    { icon: "⚔", name: "WARDENBREAKER", desc: "Beat 6 Wardens", done: progress.beaten >= 6 },
-    { icon: "🏮", name: "LANTERN MASTER", desc: "Solve all 24 puzzles", done: progress.puzzlesSolved.length >= 24 },
-    { icon: "✦", name: "RADIANT SMITH", desc: "Fuse 10 Radiant cards", done: (st.fusions || 0) >= 10 },
-    { icon: "🌑", name: "ECLIPSE WALKER", desc: "Clash through 5 Eclipse turns", done: (st.eclipses || 0) >= 5 },
-    { icon: "🔥", name: "SURGE RIDER", desc: "Trigger 10 LANTERN SURGEs", done: (st.surges || 0) >= 10 },
-    { icon: "♾", name: "ASCENDANT", desc: "Clear Endless floor 5", done: (st.endlessBest || 0) >= 5 },
-    { icon: "👑", name: "LAST LIGHT", desc: "Complete the campaign", done: (st.campaignClears || 0) >= 1 },
+    { icon: "🩸", name: "BLOOD PACT", desc: "Pay the Blood Price 10 times", done: (st.bloodPrices || 0) >= 10 },
+    { icon: "⚔", name: "CHAMPIONBREAKER", desc: "Beat 6 Champions", done: progress.beaten >= 6 },
+    { icon: "👑", name: "COURT MASTER", desc: "Solve all 24 puzzles", done: progress.puzzlesSolved.length >= 24 },
+    { icon: "✦", name: "GILDED SMITH", desc: "Fuse 10 Gilded cards", done: (st.fusions || 0) >= 10 },
+    { icon: "♟", name: "COUP WALKER", desc: "Clash through 5 Coup turns", done: (st.eclipses || 0) >= 5 },
+    { icon: "👑", name: "SURGE SOVEREIGN", desc: "Trigger 10 ROYAL SURGEs", done: (st.surges || 0) >= 10 },
+    { icon: "♾", name: "MASTER OF INTRIGUE", desc: "Clear Endless floor 5", done: (st.endlessBest || 0) >= 5 },
+    { icon: "♛", name: "HOLLOW SOVEREIGN", desc: "Complete the campaign", done: (st.campaignClears || 0) >= 1 },
   ];
 }
 
@@ -348,7 +360,7 @@ export function renderCollection(progress, suitFilter = "all") {
     [st.won || 0, "DUELS WON"], [st.lost || 0, "DUELS LOST"],
     [`${progress.puzzlesSolved.length}/24`, "PUZZLES"],
     [st.fusions || 0, "FUSIONS"], [st.surges || 0, "SURGES"],
-    [st.eclipses || 0, "ECLIPSES"], [st.endlessBest || 0, "ENDLESS BEST"],
+    [st.eclipses || 0, "COUPS"], [st.endlessBest || 0, "ENDLESS BEST"],
     [`${progress.relics.length}/16`, "RELICS"],
   ].map(([n, label]) => `<div class="loss-stat"><span class="stat-num">${n}</span><span class="stat-label">${label}</span></div>`).join("");
   $("collection-achievements").innerHTML = achievementsFor(progress).map((a) =>

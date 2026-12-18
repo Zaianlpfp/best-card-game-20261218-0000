@@ -1,4 +1,4 @@
-// card-animations.js — canvas lantern-fire particles, floating damage
+// card-animations.js — canvas court-spark particles, floating damage
 // numbers, screen shake and the win flourish. DOM cards stay crisp; the
 // canvas only carries sparks and glow.
 
@@ -91,7 +91,7 @@ export function shakeStage() {
   setTimeout(() => stage.classList.remove("shaking"), 500);
 }
 
-/** The win flourish: three lantern bursts across the stage + rising embers. */
+/** The win flourish: three crown bursts across the stage + rising sparks. */
 export function winFlourish() {
   spawn(320, 300, 90, ["#ffd76a", "#ff9a3d", "#fff3c4"], 4.6, 110, 5);
   setTimeout(() => spawn(640, 220, 110, ["#c792ff", "#ffe28a", "#4fd2ff"], 5, 120, 5), 220);
@@ -101,7 +101,7 @@ export function winFlourish() {
   }
 }
 
-/** Gentle ambient embers drifting up behind the title screen. */
+/** Gentle ambient sparks drifting up behind the title screen. */
 export function titleEmbers() {
   spawn(120 + Math.random() * 1040, 716, 3, ["#ffc93d", "#ff9a3d", "#c792ff"], 0.7, 150, 2.8);
 }

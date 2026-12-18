@@ -1,5 +1,5 @@
 // sound-synth.js — every sound is synthesized with WebAudio: card deals,
-// flips, snaps, clash booms, a win arpeggio and a soft ambient lantern hum.
+// flips, snaps, clash booms, a win arpeggio and a soft ambient court hum.
 // No audio files, no network. M toggles mute.
 
 let ctx = null;
@@ -79,7 +79,7 @@ export const sfx = {
   draft() { tone(880, { type: "sine", dur: 0.3, gain: 0.15 }); tone(1320, { type: "sine", dur: 0.4, gain: 0.12, delay: 0.1 }); },
 };
 
-/** Soft two-oscillator lantern hum with a slow shimmer, started on first input. */
+/** Soft two-oscillator court hum with a slow shimmer, started on first input. */
 export function startAmbient() {
   if (muted || ambientNodes) return;
   const ac = audio();

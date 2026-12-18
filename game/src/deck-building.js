@@ -1,4 +1,4 @@
-// deck-building.js — starter decks, Warden decks, shuffling and drawing.
+// deck-building.js — starter decks, Champion decks, shuffling and drawing.
 
 import { CARD_POOL, instantiate } from "./cards-and-suits.js";
 
@@ -35,11 +35,11 @@ export function buildPlayerDeck(extraCardIds = [], rng = Math.random) {
 }
 
 /**
- * A Warden deck weighted to its favoured suits, sized to outlast the duel.
+ * A Champion deck weighted to its favoured suits, sized to outlast the duel.
  * Each favoured suit contributes a shuffled slice of its 24-card pool (cheap
- * cards always included, so the Warden has an early play every turn).
+ * cards always included, so the Champion has an early play every turn).
  */
-export function buildWardenDeck(warden, rng = Math.random) {
+export function buildChampionDeck(warden, rng = Math.random) {
   const ids = [];
   for (const suit of warden.deckSuits) {
     const pool = CARD_POOL.filter((x) => x.suit === suit);

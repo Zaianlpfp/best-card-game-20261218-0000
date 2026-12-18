@@ -1,4 +1,4 @@
-// LANTERNFALL hand-in program (Node 22, standard library only).
+// HOLLOW CROWN hand-in program (Node 22, standard library only).
 // Copies this repository's game/ and screenshots/ to /output (or
 // MAKEFUN_OUTPUT_DIR outside the grader) and writes /output/dossier.json
 // with buildDossier from the vendored make.fun library, unchanged.
