@@ -36,7 +36,7 @@ export function buildPlayerDeck(extraCardIds = [], rng = Math.random) {
 
 /**
  * A Warden deck weighted to its favoured suits, sized to outlast the duel.
- * Each favoured suit contributes a shuffled slice of its 18-card pool (cheap
+ * Each favoured suit contributes a shuffled slice of its 24-card pool (cheap
  * cards always included, so the Warden has an early play every turn).
  */
 export function buildWardenDeck(warden, rng = Math.random) {

@@ -1,5 +1,6 @@
 // cards-and-suits.js — the four original suits (shape + colour, never text alone)
-// and the full 72-card pool every deck is built from (18 named cards per suit).
+// and the full 96-card pool every deck is built from (24 named cards per suit,
+// two 5-cost legendaries each). Also home of the ECLIPSE wheel and FUSION.
 
 export const SUITS = {
   ember: { name: "EMBER", shape: "triangle", color: "#ff7a2f", beats: "thorn", motto: "burns Thorn" },
@@ -9,10 +10,19 @@ export const SUITS = {
 };
 export const SUIT_ORDER = ["ember", "tide", "thorn", "star"];
 
-/** True when suit A counters suit B in the triangle Ember>Thorn>Tide>Ember. */
-export function suitCounters(a, b) {
-  return SUITS[a] && SUITS[a].beats === b;
+/**
+ * True when suit A counters suit B. Normal wheel: Ember>Thorn>Tide>Ember.
+ * On an ECLIPSE TURN (every 4th turn) the wheel REVERSES: Ember>Tide,
+ * Tide>Thorn, Thorn>Ember — yesterday's counter is today's victim.
+ */
+export function suitCounters(a, b, eclipse = false) {
+  if (!SUITS[a] || !SUITS[b] || a === b) return false;
+  return eclipse ? SUITS[b].beats === a : SUITS[a].beats === b;
 }
+
+/** Every 4th turn is an Eclipse turn; the turn before it warns the player. */
+export const isEclipseTurn = (turn) => turn > 0 && turn % 4 === 0;
+export const isEclipseWarningTurn = (turn) => turn > 0 && turn % 4 === 3;
 
 /** The suit's big shape as inline SVG — flame triangle, droplet, thorn diamond, 4-point star. */
 export function suitShapeSvg(suit, fill = "#ffffff") {
@@ -42,7 +52,10 @@ export function cardArtSvg(card) {
     : `<path d="M41 72 L46 66 L51 72 L56 66 L60 72" stroke="#160b2e" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
   const sparkles = `<circle cx="14" cy="82" r="3" fill="rgba(255,255,255,.8)"/><circle cx="88" cy="78" r="2.4" fill="rgba(255,255,255,.8)"/><circle cx="82" cy="18" r="2" fill="rgba(255,255,255,.7)"/>`;
   const shape = suitShapeSvg(card.suit, "rgba(255,255,255,.92)").replace(/<\/?svg[^>]*>/g, "");
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">${wings}${shape}${horns}${halo}${eyes}${mouth}${sparkles}</svg>`;
+  const radiantRing = card.radiant
+    ? `<circle cx="50" cy="50" r="46" fill="none" stroke="#ffe28a" stroke-width="5" stroke-dasharray="10 7"/><circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,226,138,.55)" stroke-width="3"/>`
+    : "";
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${wings}${shape}${horns}${halo}${eyes}${mouth}${sparkles}${radiantRing}</svg>`;
 }
 
 // Eleven effect kinds: strike (bonus hero damage when its lane is won), guard
@@ -164,6 +177,31 @@ export const CARD_POOL = [
   card("supernova", "Supernova", "star", 4, 10, "burn", 3, 69),
   card("zenith-queen", "Zenith Queen", "star", 4, 9, "rally", 2, 70),
   card("galaxy-dragon", "Galaxy Dragon", "star", 5, 13, "rally", 2, 71),
+  // ---- v3 expansion: +6 per suit (24/suit, 96 total), incl. a 2nd legendary each ----
+  card("ember-wisp", "Ember Wisp", "ember", 1, 2, "surge", 2, 72),
+  card("cinder-viper", "Cinder Viper", "ember", 2, 5, "burn", 1, 73),
+  card("pyre-dancer", "Pyre Dancer", "ember", 3, 5, "rally", 2, 74),
+  card("furnace-knight", "Furnace Knight", "ember", 3, 7, "strike", 1, 75),
+  card("ash-dragon", "Ash Dragon", "ember", 4, 9, "burn", 2, 76),
+  card("ember-colossus", "Ember Colossus", "ember", 5, 11, "strike", 3, 77),
+  card("rain-sprite", "Rain Sprite", "tide", 1, 3, "freeze", 1, 78),
+  card("tide-archer", "Tide Archer", "tide", 2, 5, "strike", 1, 79),
+  card("mist-dancer", "Mist Dancer", "tide", 2, 4, "rally", 1, 80),
+  card("ice-warden", "Ice Warden", "tide", 3, 5, "freeze", 2, 81),
+  card("coral-queen", "Coral Queen", "tide", 4, 9, "heal", 3, 82),
+  card("moonfall-leviathan", "Moonfall Leviathan", "tide", 5, 11, "freeze", 2, 83),
+  card("acorn-imp", "Acorn Imp", "thorn", 1, 3, "thorns", 1, 84),
+  card("bramble-fox", "Bramble Fox", "thorn", 2, 4, "leech", 2, 85),
+  card("fern-knight", "Fern Knight", "thorn", 3, 7, "strike", 2, 86),
+  card("venom-rose", "Venom Rose", "thorn", 3, 6, "burn", 2, 87),
+  card("elder-briar", "Elder Briar", "thorn", 4, 8, "thorns", 3, 88),
+  card("verdant-colossus", "Verdant Colossus", "thorn", 5, 13, "guard", 3, 89),
+  card("dust-sprite", "Dust Sprite", "star", 1, 2, "kindle", 1, 90),
+  card("comet-knight", "Comet Knight", "star", 2, 5, "strike", 1, 91),
+  card("starlight-bard", "Starlight Bard", "star", 2, 3, "draw", 1, 92),
+  card("eclipse-dancer", "Eclipse Dancer", "star", 3, 6, "rally", 2, 93),
+  card("nova-knight", "Nova Knight", "star", 4, 9, "surge", 3, 94),
+  card("eclipse-dragon", "Eclipse Dragon", "star", 5, 12, "strike", 3, 95),
 ];
 
 export const CARD_BY_ID = Object.fromEntries(CARD_POOL.map((c) => [c.id, c]));
@@ -172,4 +210,37 @@ export const CARD_BY_ID = Object.fromEntries(CARD_POOL.map((c) => [c.id, c]));
 let instanceCounter = 0;
 export function instantiate(cardId) {
   return { ...CARD_BY_ID[cardId], uid: `${cardId}#${++instanceCounter}` };
+}
+
+/** All effects a card carries (a Radiant fusion carries both parents'). */
+export function effectsOf(card) {
+  return [{ kind: card.effectKind, amount: card.effectAmount }, ...(card.extraEffects || [])];
+}
+
+/**
+ * FUSION: merge two same-suit hand cards into one RADIANT card — combined
+ * power +2, combined effects, cost = ceil(3/4 of the pair). One lane slot,
+ * one big body: built to trigger LANTERN SURGE. Returns null if illegal.
+ */
+export function fuseCards(a, b) {
+  if (!a || !b || a.uid === b.uid || a.suit !== b.suit || a.radiant || b.radiant) return null;
+  const lead = a.power >= b.power ? a : b;
+  const other = lead === a ? b : a;
+  const merged = effectsOf(a).concat(effectsOf(b));
+  // Collapse same-kind effects into one bigger number for readable card text.
+  const byKind = new Map();
+  for (const e of merged) byKind.set(e.kind, (byKind.get(e.kind) || 0) + e.amount);
+  const kinds = [...byKind.entries()].map(([kind, amount]) => ({ kind, amount }));
+  const primary = kinds[0];
+  return {
+    id: `radiant-${lead.id}`, uid: `radiant#${++instanceCounter}`,
+    name: `✦ ${lead.name}`, suit: lead.suit,
+    cost: Math.ceil((a.cost + b.cost) * 0.75),
+    power: a.power + b.power + 2,
+    effectKind: primary.kind, effectAmount: primary.amount,
+    extraEffects: kinds.slice(1),
+    motif: lead.motif, radiant: true, fusedFrom: [a.id, b.id],
+    effectText: kinds.map((e) => EFFECT_TEXT[e.kind](e.amount)).join(" · "),
+    effectShort: kinds.map((e) => EFFECT_SHORT[e.kind](e.amount)).join(" + "),
+  };
 }

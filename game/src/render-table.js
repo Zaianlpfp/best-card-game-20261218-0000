@@ -2,14 +2,14 @@
 // cost/power/suit shapes, the three lanes with live power totals, HP and
 // energy bars, the combo preview banner, title fan and campaign map.
 
-import { SUITS, cardArtSvg, suitShapeSvg, suitCounters } from "./cards-and-suits.js";
-import { WARDENS, wardenPortraitSvg } from "./campaign-wardens.js";
+import { CARD_POOL, SUITS, SUIT_ORDER, cardArtSvg, instantiate, isEclipseWarningTurn, suitShapeSvg, suitCounters } from "./cards-and-suits.js";
+import { RELICS, WARDENS, wardenPortraitSvg } from "./campaign-wardens.js";
 import { LANE_KEYS, allPlayedCards, laneTotals } from "./duel-state.js";
 import { evaluateCombos, overkillRule } from "./combo-rules.js";
 
 const $ = (id) => document.getElementById(id);
 export const els = {
-  screens: { title: $("screen-title"), how: $("screen-how"), duel: $("screen-duel"), win: $("screen-win"), loss: $("screen-loss"), puzzles: $("screen-puzzles") },
+  screens: { title: $("screen-title"), how: $("screen-how"), duel: $("screen-duel"), win: $("screen-win"), loss: $("screen-loss"), puzzles: $("screen-puzzles"), collection: $("screen-collection") },
 };
 
 export function showScreen(name) {
@@ -23,7 +23,7 @@ export function showScreen(name) {
  */
 export function cardElement(card, { keyTag = null, classes = "", compact = false } = {}) {
   const el = document.createElement("div");
-  el.className = `card suit-${card.suit} ${card.name.length > 13 ? "long-name" : ""} ${classes}`;
+  el.className = `card suit-${card.suit} ${card.name.length > 13 ? "long-name" : ""} ${card.radiant ? "radiant" : ""} ${classes}`;
   el.dataset.uid = card.uid;
   el.title = `${card.name} — ${card.effectText}`;
   el.innerHTML = `
@@ -32,6 +32,7 @@ export function cardElement(card, { keyTag = null, classes = "", compact = false
     <div class="card-art">${cardArtSvg(card)}
       <span class="suit-tag">${suitShapeSvg(card.suit)}${SUITS[card.suit].name}</span>
     </div>
+    ${card.radiant ? `<span class="radiant-tag">✦ RADIANT</span>` : ""}
     <div class="card-effect">${compact ? card.effectShort : card.effectText}</div>
     <div class="power-badge"><small>PWR</small>${card.power}</div>`;
   return el;
@@ -83,8 +84,23 @@ function hpBar(fillEl, textEl, hp, maxHp) {
 function statusText(side, isPlayer) {
   const bits = [];
   if (side.burn > 0) bits.push(`🔥 burn ${side.burn}`);
-  if (!isPlayer && side.frozen > 0) bits.push(`❄ frozen −${side.frozen} energy`);
+  if (side.frozen > 0) bits.push(`❄ frozen −${side.frozen} energy`);
   return bits.join(" · ");
+}
+
+/** ECLIPSE TURN banner: the reversed wheel, announced loud and clear. */
+export function renderEclipseBanner(state) {
+  const el = $("eclipse-banner");
+  if (state.eclipse) {
+    el.innerHTML = `🌑 ECLIPSE TURN — THE WHEEL REVERSES! ▲ Ember burns ● Tide · ● Tide drinks ◆ Thorn · ◆ Thorn eats ▲ Ember`;
+    el.className = "eclipse-on";
+  } else if (isEclipseWarningTurn(state.turn) && state.difficulty !== "puzzle") {
+    el.innerHTML = `🌒 The moon darkens… ECLIPSE next turn — counters will reverse!`;
+    el.className = "eclipse-warn";
+  } else {
+    el.innerHTML = "";
+    el.className = "hidden";
+  }
 }
 
 /** Full duel re-render from state. Handlers are wired by main.js via callbacks. */
@@ -96,7 +112,9 @@ export function renderDuel(state, ui, handlers) {
   $("warden-portrait").innerHTML = wardenPortraitSvg(state.warden);
   $("warden-name").textContent = state.warden.name;
   hpBar($("warden-hp-fill"), $("warden-hp-text"), e.hp, e.maxHp);
-  $("warden-status").textContent = statusText(e, false) || state.warden.title;
+  $("warden-status").textContent = statusText(e, false)
+    || `${state.warden.title}${state.warden.pattern ? ` · intent: ${state.warden.pattern.toUpperCase()}` : ""}`;
+  renderEclipseBanner(state);
   $("taunt-bubble").textContent = `“${state.taunt}”`;
   const enemyHand = $("enemy-hand");
   enemyHand.innerHTML = "";
@@ -133,7 +151,7 @@ export function renderDuel(state, ui, handlers) {
     const playerCardsEl = laneEl.querySelector(".player-cards");
     if (!lane.playerCards.length) playerCardsEl.innerHTML = `<div class="lane-empty">drag a card here</div>`;
     lane.playerCards.forEach((c) => {
-      const counters = lane.enemyCards.some((o) => suitCounters(c.suit, o.suit));
+      const counters = lane.enemyCards.some((o) => suitCounters(c.suit, o.suit, state.eclipse));
       const el = cardElement(c, { classes: counters ? "counter-glow" : "", compact: true });
       el.title = "Click to take back";
       el.addEventListener("click", (ev) => { ev.stopPropagation(); handlers.onReturnCard(c.uid); });
@@ -167,13 +185,18 @@ export function renderDuel(state, ui, handlers) {
 
   const handEl = $("hand");
   handEl.innerHTML = "";
+  const selectedCard = p.hand.find((c) => c.uid === ui.selectedUid);
   p.hand.forEach((card, i) => {
+    const fuseTarget = selectedCard && card.uid !== selectedCard.uid
+      && card.suit === selectedCard.suit && !card.radiant && !selectedCard.radiant;
     const classes = [
-      card.cost > p.energy ? "unaffordable" : "",
+      card.cost > p.energy && !fuseTarget ? "unaffordable" : "",
       ui.selectedUid === card.uid ? "selected" : "",
+      fuseTarget ? "fuse-target" : "",
       ui.justDealt ? "dealt" : "",
     ].join(" ");
     const el = cardElement(card, { keyTag: i + 1, classes });
+    if (fuseTarget) el.title = `Click to FUSE with ${selectedCard.name} (1⚡) into a RADIANT card`;
     if (ui.justDealt) el.style.animationDelay = `${i * 0.09}s`;
     el.addEventListener("click", () => handlers.onHandCard(card.uid));
     // Drag-and-drop: drag the card onto a lane (click/keys still work).
@@ -206,13 +229,13 @@ function renderComboBanner(state) {
     banner.innerHTML = combos.map((c) =>
       `<span class="combo-chip ${c.lantern ? "lantern" : ""}">✦ ${c.label} +${c.bonus}</span>`).join("")
       + surgeChip
-      + `<span class="combo-hint">combo +${bonusPower} over your lanes</span>`;
+      + (combos.length < 3 ? `<span class="combo-hint">combo +${bonusPower} over your lanes</span>` : "");
   } else if (played.length) {
     const suits = [...new Set(played.map((c) => SUITS[c.suit].name))].join(" + ");
     banner.innerHTML = surgeChip
       + `<span class="combo-hint">Played: ${suits} — add suits for CHAIN · RUN · TRIANGLE · FULL LANTERN combos</span>`;
   } else {
-    banner.innerHTML = `<span class="combo-hint">COMBOS: CHAIN 3×suit +5 · RUN 1-2-3 +5 · TRIANGLE ▲●◆ +6 · FULL LANTERN all suits +9 ♥+3 · win a lane by ${surge.margin}+ = LANTERN SURGE</span>`;
+    banner.innerHTML = `<span class="combo-hint">COMBOS: CHAIN +5 · RUN +5 · TRIANGLE +6 · FULL LANTERN +9 · RADIANT FUSION +2 · select a card + same-suit card to FUSE ✦ · lane win by ${surge.margin}+ = SURGE</span>`;
   }
 }
 
@@ -239,7 +262,7 @@ export function renderPuzzleWin(puzzle, solvedCount, total) {
   $("win-heading").textContent = "☠ LETHAL!";
   $("win-sub").textContent = `${puzzle.name} solved — ${puzzle.foe} falls in a single clash. (${solvedCount} / ${total} puzzles)`;
   $("relic-banner").textContent = solvedCount >= total
-    ? "🏮 ALL 12 LETHAL PUZZLES SOLVED — LANTERN MASTER!"
+    ? `🏮 ALL ${total} LETHAL PUZZLES SOLVED — LANTERN MASTER!`
     : `☠ PUZZLE ${solvedCount} OF ${total} COMPLETE`;
   $("draft-heading").style.display = "none";
   $("draft-row").innerHTML = "";
@@ -258,10 +281,12 @@ export function renderPuzzleFail(puzzle, foeHpLeft) {
   $("btn-retry").textContent = "↻ RETRY THE PUZZLE";
 }
 
-export function renderWin(state, draftCards, relic, isFinalWarden, handlers) {
-  $("win-heading").textContent = "VICTORY!";
-  $("win-sub").textContent = `${state.warden.winLine} (Turn ${state.turn} · ${state.stats.lanesWon} lanes won · biggest hit ${state.stats.biggestHit})`;
-  $("relic-banner").textContent = relic ? `${relic.icon} RELIC CLAIMED: ${relic.name} — ${relic.text}` : "🏮 THE LAST LANTERN IS LIT — CAMPAIGN COMPLETE!";
+export function renderWin(state, draftCards, relic, isFinalWarden, handlers, opts = {}) {
+  $("win-heading").textContent = opts.heading || "VICTORY!";
+  $("win-sub").textContent = opts.sub
+    || `${state.warden.winLine} (Turn ${state.turn} · ${state.stats.lanesWon} lanes won · biggest hit ${state.stats.biggestHit})`;
+  $("relic-banner").textContent = opts.banner
+    || (relic ? `${relic.icon} RELIC CLAIMED: ${relic.name} — ${relic.text}` : "🏮 THE LAST LANTERN IS LIT — CAMPAIGN COMPLETE!");
   $("draft-heading").style.display = isFinalWarden ? "none" : "";
   const row = $("draft-row");
   row.innerHTML = "";
@@ -272,13 +297,13 @@ export function renderWin(state, draftCards, relic, isFinalWarden, handlers) {
       row.appendChild(el);
     });
   }
-  $("btn-next-warden").textContent = isFinalWarden ? "PLAY AGAIN ↻" : "NEXT WARDEN →";
+  $("btn-next-warden").textContent = opts.nextLabel || (isFinalWarden ? "TITLE" : "NEXT WARDEN →");
 }
 
-export function renderLoss(state) {
-  $("loss-heading").textContent = "THE LANTERN GOES DARK";
-  $("btn-retry").textContent = "↻ RETRY THE DUEL";
-  $("loss-sub").textContent = state.warden.loseLine;
+export function renderLoss(state, opts = {}) {
+  $("loss-heading").textContent = opts.heading || "THE LANTERN GOES DARK";
+  $("btn-retry").textContent = opts.retryLabel || "↻ RETRY THE DUEL";
+  $("loss-sub").textContent = opts.sub || state.warden.loseLine;
   $("loss-tip").innerHTML = `WARDEN'S LESSON — counter the triangle: <b class="c-ember">▲ Ember burns ◆ Thorn</b> · <b class="c-thorn">◆ Thorn drinks ● Tide</b> · <b class="c-tide">● Tide drowns ▲ Ember</b> · <b class="c-star">✦ Star is wild</b>. Stack CHAIN + RUN + FULL LANTERN to flip a losing turn.`;
   $("loss-stats").innerHTML = [
     [state.turn, "TURNS SURVIVED"],
@@ -295,4 +320,54 @@ export function showToast(text) {
   toast.classList.remove("hidden");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.add("hidden"), 2100);
+}
+
+/** Achievement definitions, derived from saved progress + lifetime stats. */
+export function achievementsFor(progress) {
+  const st = progress.stats || {};
+  return [
+    { icon: "🕯", name: "FIRST LIGHT", desc: "Win a duel", done: (st.won || 0) >= 1 },
+    { icon: "⚔", name: "WARDENBREAKER", desc: "Beat 6 Wardens", done: progress.beaten >= 6 },
+    { icon: "🏮", name: "LANTERN MASTER", desc: "Solve all 24 puzzles", done: progress.puzzlesSolved.length >= 24 },
+    { icon: "✦", name: "RADIANT SMITH", desc: "Fuse 10 Radiant cards", done: (st.fusions || 0) >= 10 },
+    { icon: "🌑", name: "ECLIPSE WALKER", desc: "Clash through 5 Eclipse turns", done: (st.eclipses || 0) >= 5 },
+    { icon: "🔥", name: "SURGE RIDER", desc: "Trigger 10 LANTERN SURGEs", done: (st.surges || 0) >= 10 },
+    { icon: "♾", name: "ASCENDANT", desc: "Clear Endless floor 5", done: (st.endlessBest || 0) >= 5 },
+    { icon: "👑", name: "LAST LIGHT", desc: "Complete the campaign", done: (st.campaignClears || 0) >= 1 },
+  ];
+}
+
+/** Collection screen: all 96 cards by suit, 16 relics, stats, achievements. */
+export function renderCollection(progress, suitFilter = "all") {
+  const st = progress.stats || {};
+  $("collection-stats").innerHTML = [
+    [st.won || 0, "DUELS WON"], [st.lost || 0, "DUELS LOST"],
+    [`${progress.puzzlesSolved.length}/24`, "PUZZLES"],
+    [st.fusions || 0, "FUSIONS"], [st.surges || 0, "SURGES"],
+    [st.eclipses || 0, "ECLIPSES"], [st.endlessBest || 0, "ENDLESS BEST"],
+    [`${progress.relics.length}/16`, "RELICS"],
+  ].map(([n, label]) => `<div class="loss-stat"><span class="stat-num">${n}</span><span class="stat-label">${label}</span></div>`).join("");
+  $("collection-achievements").innerHTML = achievementsFor(progress).map((a) =>
+    `<span class="ach-chip ${a.done ? "done" : ""}" title="${a.desc}">${a.done ? "✓" : "🔒"} ${a.icon} ${a.name}</span>`).join("");
+  $("collection-relics").innerHTML = RELICS.map((r) => {
+    const owned = progress.relics.includes(r.id);
+    return `<span class="relic-chip ${owned ? "owned" : ""}" title="${r.name} — ${r.text}${owned ? "" : " (not yet claimed)"}">${r.icon} ${r.name}</span>`;
+  }).join("");
+  const grid = $("collection-grid");
+  grid.innerHTML = "";
+  for (const suit of SUIT_ORDER) {
+    if (suitFilter !== "all" && suitFilter !== suit) continue;
+    const head = document.createElement("div");
+    head.className = "collection-suit-head";
+    head.innerHTML = `${suitShapeSvg(suit, SUITS[suit].color)} ${SUITS[suit].name} — ${SUITS[suit].motto} · 24 cards`;
+    grid.appendChild(head);
+    const row = document.createElement("div");
+    row.className = "collection-row";
+    CARD_POOL.filter((c) => c.suit === suit).forEach((c) => {
+      row.appendChild(cardElement(instantiate(c.id), { compact: true }));
+    });
+    grid.appendChild(row);
+  }
+  document.querySelectorAll(".collection-filter").forEach((btn) =>
+    btn.classList.toggle("active", btn.dataset.suit === suitFilter));
 }

@@ -2,28 +2,30 @@
 // lanes, resolving the CLASH lane by lane, effects, and win/loss detection.
 
 import { buildPlayerDeck, buildWardenDeck, drawCards } from "./deck-building.js";
-import { evaluateCombos, guardFrom, lanePower, overkillRule, rallyFrom } from "./combo-rules.js";
+import { effectTotal, evaluateCombos, guardFrom, lanePower, overkillRule, rallyFrom } from "./combo-rules.js";
 import { chooseWardenIntent, pickTaunt } from "./warden-ai.js";
-import { instantiate } from "./cards-and-suits.js";
+import { fuseCards, instantiate, isEclipseTurn } from "./cards-and-suits.js";
 import { difficultyById } from "./campaign-wardens.js";
 
 export const LANE_NAMES = ["EMBER GATE", "MOON BRIDGE", "THORN STAIR"];
 export const LANE_KEYS = ["Q", "W", "E"];
 export const MAX_CARDS_PER_LANE = 3;
 
-export function createDuel({ warden, draftedCardIds = [], relics = [], rng = Math.random, difficulty = "blazing" }) {
+export function createDuel({ warden, draftedCardIds = [], relics = [], rng = Math.random, difficulty = "blazing",
+  hpMult = 1, skillBonus = 0, energyBonus = 0, playerStartHp = null }) {
   const diff = difficultyById(difficulty);
   const scaled = {
     ...warden,
-    hp: Math.round(warden.hp * diff.hpMult),
-    energyBonus: warden.energyBonus + diff.energyBonus,
-    skill: Math.min(1, Math.max(0.05, warden.skill + diff.skillDelta)),
+    hp: Math.round(warden.hp * diff.hpMult * hpMult),
+    energyBonus: warden.energyBonus + diff.energyBonus + energyBonus,
+    skill: Math.min(1, Math.max(0.05, warden.skill + diff.skillDelta + skillBonus)),
   };
+  const playerMaxHp = diff.playerHp + (relics.includes("dawn-lantern") ? 6 : 0);
   const state = {
     warden: scaled, relics, rng, difficulty: diff.id,
-    turn: 0,
+    turn: 0, eclipse: false, fusionsThisTurn: 0,
     phase: "planning", // planning | clashing | won | lost
-    player: { hp: diff.playerHp, maxHp: diff.playerHp, energy: 0, maxEnergy: 0, deck: buildPlayerDeck(draftedCardIds, rng), hand: [], discard: [], burn: 0, kindleBonus: 0 },
+    player: { hp: playerStartHp ?? playerMaxHp, maxHp: playerMaxHp, energy: 0, maxEnergy: 0, deck: buildPlayerDeck(draftedCardIds, rng), hand: [], discard: [], burn: 0, kindleBonus: 0, frozen: 0 },
     enemy: { hp: scaled.hp, maxHp: scaled.hp, energy: 0, maxEnergy: 0, deck: buildWardenDeck(scaled, rng), hand: [], discard: [], burn: 0, frozen: 0 },
     lanes: LANE_NAMES.map((name) => ({ name, playerCards: [], enemyCards: [] })),
     taunt: pickTaunt(scaled, rng),
@@ -49,9 +51,9 @@ export function createPuzzleDuel(puzzle, rng = Math.random) {
   };
   return {
     warden: foe, relics: [], rng, difficulty: "puzzle", puzzle,
-    turn: 1,
+    turn: puzzle.eclipse ? 4 : 1, eclipse: !!puzzle.eclipse, fusionsThisTurn: 0,
     phase: "planning",
-    player: { hp: 30, maxHp: 30, energy: puzzle.energy, maxEnergy: puzzle.energy, deck: [], hand: puzzle.hand.map(instantiate), discard: [], burn: 0, kindleBonus: 0 },
+    player: { hp: 30, maxHp: 30, energy: puzzle.energy, maxEnergy: puzzle.energy, deck: [], hand: puzzle.hand.map(instantiate), discard: [], burn: 0, kindleBonus: 0, frozen: 0 },
     enemy: { hp: puzzle.foeHp, maxHp: puzzle.foeHp, energy: 0, maxEnergy: 0, deck: [], hand: [], discard: [], burn: 0, frozen: 0 },
     lanes: LANE_NAMES.map((name, i) => ({ name, playerCards: [], enemyCards: puzzle.intent[i].map(instantiate) })),
     taunt: puzzle.hint,
@@ -69,9 +71,13 @@ export function startTurn(state) {
   state.turn++;
   state.phase = "planning";
   state.lastClash = null;
+  state.eclipse = isEclipseTurn(state.turn);
+  state.fusionsThisTurn = 0;
   const p = state.player, e = state.enemy;
-  p.maxEnergy = energyForTurn(state.turn, state.relics.includes("golden-wick") ? 1 : 0) + (p.kindleBonus || 0);
+  p.maxEnergy = Math.max(1, energyForTurn(state.turn, state.relics.includes("golden-wick") ? 1 : 0)
+    + (p.kindleBonus || 0) - (p.frozen || 0));
   p.kindleBonus = 0;
+  p.frozen = 0;
   p.energy = p.maxEnergy;
   e.maxEnergy = Math.max(1, energyForTurn(state.turn, state.warden.energyBonus) - e.frozen);
   e.energy = e.maxEnergy;
@@ -134,6 +140,30 @@ export function undoAllPlays(state) {
   }
 }
 
+/** Fusions allowed per turn (FUSION CORE relic raises it to two). */
+export function fusionLimit(state) {
+  return state.relics.includes("fusion-core") ? 2 : 1;
+}
+
+/**
+ * FUSION: merge two same-suit hand cards into one RADIANT card in hand.
+ * Fusing itself costs 1 lanternlight; the Radiant card costs its own to play.
+ */
+export function fuseHandCards(state, uidA, uidB) {
+  if (state.phase !== "planning" || state.fusionsThisTurn >= fusionLimit(state)) return null;
+  if (state.player.energy < 1) return null;
+  const a = state.player.hand.find((c) => c.uid === uidA);
+  const b = state.player.hand.find((c) => c.uid === uidB);
+  const fused = fuseCards(a, b);
+  if (!fused) return null;
+  state.player.hand = state.player.hand.filter((c) => c.uid !== uidA && c.uid !== uidB);
+  state.player.hand.push(fused);
+  state.player.energy -= 1;
+  state.fusionsThisTurn++;
+  state.stats.fusions = (state.stats.fusions || 0) + 1;
+  return fused;
+}
+
 export function allPlayedCards(state) {
   return state.lanes.flatMap((l) => l.playerCards);
 }
@@ -148,9 +178,9 @@ export function laneTotals(state) {
     const rallyIn = state.lanes.reduce((s, l, j) => (j === i ? s : s + rallyFrom(l.playerCards)), 0);
     const enemyRallyIn = state.lanes.reduce((s, l, j) => (j === i ? s : s + rallyFrom(l.enemyCards)), 0);
     const player = lane.playerCards.length
-      ? lanePower(lane.playerCards, lane.enemyCards, rallyIn, state.relics) + comboPerLane : 0;
+      ? lanePower(lane.playerCards, lane.enemyCards, rallyIn, state.relics, state.eclipse) + comboPerLane : 0;
     const enemy = lane.enemyCards.length
-      ? lanePower(lane.enemyCards, lane.playerCards, enemyRallyIn) : 0;
+      ? lanePower(lane.enemyCards, lane.playerCards, enemyRallyIn, [], state.eclipse) : 0;
     return { player, enemy };
   });
 }
@@ -178,8 +208,9 @@ export function resolveClash(state) {
     if (pp > ep) {
       result = "won";
       lanesWonThisClash++;
+      const strike = effectTotal(lane.playerCards, "strike");
       damage = Math.max(0, pp - ep
-        + lane.playerCards.filter((c) => c.effectKind === "strike").reduce((s, c) => s + c.effectAmount, 0)
+        + strike + (strike > 0 && state.relics.includes("ember-fang") ? 1 : 0)
         - guardFrom(lane.enemyCards));
       // LANTERN SURGE: a wide lane win overkills for bonus damage + heal.
       if (pp - ep >= surge.margin) {
@@ -193,42 +224,49 @@ export function resolveClash(state) {
       e.hp -= damage;
       report.enemyDamage += damage;
       state.stats.lanesWon++;
-      const leech = lane.playerCards.filter((c) => c.effectKind === "leech").reduce((s, c) => s + c.effectAmount, 0);
+      const leech = effectTotal(lane.playerCards, "leech");
       if (leech) { p.hp = Math.min(p.maxHp, p.hp + leech); report.healed += leech; }
       // Enemy thorns reflect back at you when you take their lane.
-      const reflected = lane.enemyCards.filter((c) => c.effectKind === "thorns").reduce((s, c) => s + c.effectAmount, 0);
+      const reflected = effectTotal(lane.enemyCards, "thorns");
       if (reflected) { p.hp -= reflected; report.playerDamage += reflected; }
     } else if (ep > pp) {
       result = "lost";
       damage = Math.max(0, ep - pp
-        + lane.enemyCards.filter((c) => c.effectKind === "strike").reduce((s, c) => s + c.effectAmount, 0)
-        - guardFrom(lane.playerCards, state.relics));
+        + effectTotal(lane.enemyCards, "strike")
+        - guardFrom(lane.playerCards, state.relics)
+        - (state.relics.includes("tide-ward") ? 2 : 0));
       p.hp -= damage;
       report.playerDamage += damage;
       state.stats.lanesLost++;
+      const enemyLeech = effectTotal(lane.enemyCards, "leech");
+      if (enemyLeech) e.hp = Math.min(e.maxHp, e.hp + enemyLeech);
       // Your thorns reflect damage at the Warden when their lane falls.
-      const reflected = lane.playerCards.filter((c) => c.effectKind === "thorns").reduce((s, c) => s + c.effectAmount, 0);
+      const thorns = effectTotal(lane.playerCards, "thorns");
+      const reflected = thorns + (thorns > 0 && state.relics.includes("thorn-heart") ? 2 : 0);
       if (reflected) { e.hp -= reflected; report.enemyDamage += reflected; }
     }
     state.stats.biggestHit = Math.max(state.stats.biggestHit, damage);
     report.lanes.push({ result, damage, playerPower: pp, enemyPower: ep, overkill });
   });
   if (state.relics.includes("kindle-crown") && lanesWonThisClash >= 2) p.kindleBonus = (p.kindleBonus || 0) + 1;
+  if (state.relics.includes("dawn-lantern") && lanesWonThisClash >= 2) {
+    p.hp = Math.min(p.maxHp, p.hp + 2); report.healed += 2;
+  }
+  if (state.eclipse) state.stats.eclipses = (state.stats.eclipses || 0) + 1;
   state.stats.damageDealt += report.enemyDamage;
 
-  // End-of-clash effects from every card that was played.
-  for (const c of played) {
-    if (c.effectKind === "heal") { p.hp = Math.min(p.maxHp, p.hp + c.effectAmount); report.healed += c.effectAmount; }
-    if (c.effectKind === "draw") report.drew += c.effectAmount;
-    if (c.effectKind === "burn") e.burn += c.effectAmount;
-    if (c.effectKind === "freeze") e.frozen += c.effectAmount;
-    if (c.effectKind === "kindle") p.kindleBonus = (p.kindleBonus || 0) + c.effectAmount;
-  }
+  // End-of-clash effects from every card that was played (Radiant = both).
+  const heal = effectTotal(played, "heal");
+  if (heal) { p.hp = Math.min(p.maxHp, p.hp + heal); report.healed += heal; }
+  report.drew += effectTotal(played, "draw");
+  e.burn += effectTotal(played, "burn");
+  e.frozen += effectTotal(played, "freeze");
+  p.kindleBonus = (p.kindleBonus || 0) + effectTotal(played, "kindle");
   for (const lane of state.lanes) {
-    for (const c of lane.enemyCards) {
-      if (c.effectKind === "burn") p.burn += c.effectAmount;
-      if (c.effectKind === "heal") e.hp = Math.min(e.maxHp, e.hp + c.effectAmount);
-    }
+    p.burn += effectTotal(lane.enemyCards, "burn");
+    p.frozen = (p.frozen || 0) + effectTotal(lane.enemyCards, "freeze");
+    const enemyHeal = effectTotal(lane.enemyCards, "heal");
+    if (enemyHeal) e.hp = Math.min(e.maxHp, e.hp + enemyHeal);
   }
   if (combo.heal) { p.hp = Math.min(p.maxHp, p.hp + combo.heal); report.healed += combo.heal; }
 

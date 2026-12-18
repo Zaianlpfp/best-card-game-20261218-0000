@@ -1,15 +1,17 @@
-// puzzles.js — twelve handcrafted LETHAL PUZZLES: the Warden's intent is
+// puzzles.js — twenty-four handcrafted LETHAL PUZZLES: the Warden's intent is
 // already face-up, your hand and lanternlight are fixed, and you have exactly
-// ONE clash to deal lethal damage. Every puzzle is verified solvable (and
-// only just) against the real clash maths in duel-state.js.
+// ONE clash to deal lethal damage. Every puzzle is solver-verified against
+// the real clash maths in duel-state.js (exhaustive placement + fusion
+// search): lethal exists, no single card is lethal, and the FUSION /
+// ECLIPSE puzzles genuinely require their mechanic.
 
 export const PUZZLES = [
   {
     id: "first-counter", name: "1 · FIRST COUNTER", foe: "NIB, THE CANDLE THIEF",
-    face: "🕯️", hue: "#ff9a3d", accessory: "candle", energy: 3, foeHp: 6,
-    hand: ["lantern-brute", "briar-cub", "mist-minnow"],
+    face: "🕯️", hue: "#ff9a3d", accessory: "candle", energy: 3, foeHp: 10,
+    hand: ["spark-duelist", "cinder-sprite", "mist-minnow"],
     intent: [["vine-archer"], ["pearl-guardian"], ["lantern-brute"]],
-    hint: "▲ Ember burns ◆ Thorn — a countering card gains +2 power.",
+    hint: "▲ Ember burns ◆ Thorn (+2 power). Stack both Ember on the Thorn — win big for LANTERN SURGE.",
   },
   {
     id: "triangle-lesson", name: "2 · TRIANGLE LESSON", foe: "CAPTAIN BRINE",
@@ -30,7 +32,7 @@ export const PUZZLES = [
     face: "🌹", hue: "#58d977", accessory: "rose", energy: 5, foeHp: 20,
     hand: ["pyre-titan", "cinder-sprite", "mist-minnow"],
     intent: [["briar-cub"], ["pearl-guardian"], ["moss-golem"]],
-    hint: "Win a lane by 8+ and LANTERN SURGE adds +3 damage. Overkill!",
+    hint: "FUSE the Titan and Sprite into a RADIANT card (select one, click the other) — win by 8+ for LANTERN SURGE.",
   },
   {
     id: "burn-finish", name: "5 · BURN FINISH", foe: "THE DROWNED QUEEN",
@@ -87,5 +89,89 @@ export const PUZZLES = [
     hand: ["galaxy-dragon", "comet-child", "cinder-sprite", "mist-minnow", "briar-cub"],
     intent: [["abyss-leviathan"], ["thorn-matriarch"], ["eclipse-knight"]],
     hint: "Everything you know: counters, combos, rally, surge. One clash.",
+  },
+  {
+    id: "fuse-the-flame", name: "13 · FUSE THE FLAME", foe: "GRANDPA CINDER",
+    face: "🔥", hue: "#ff6a2f", accessory: "flame", energy: 5, foeHp: 13,
+    hand: ["flare-fox", "cinder-knight"],
+    intent: [["moss-golem"], ["abyss-leviathan"], ["root-titan"]],
+    hint: "FUSION: select a card, then click a same-suit card — 1⚡ merges them into a RADIANT card (+2 power, both effects).",
+  },
+  {
+    id: "radiant-tide", name: "14 · RADIANT TIDE", foe: "CAPTAIN BRINE",
+    face: "🌊", hue: "#2fb9ff", accessory: "wave", energy: 5, foeHp: 14,
+    hand: ["wave-knight", "coral-knight", "briar-cub", "comet-child"],
+    intent: [["lantern-brute"], ["pyre-titan"], ["vine-archer"]],
+    hint: "Fuse the two Tide knights. A Radiant card also triggers the RADIANT FUSION combo, +2.",
+  },
+  {
+    id: "eclipse-dawn", name: "15 · ECLIPSE DAWN", foe: "THE BELLKEEPER",
+    face: "🔔", hue: "#3fd2c9", accessory: "bell", energy: 5, foeHp: 16, eclipse: true,
+    hand: ["lantern-brute", "flare-fox", "briar-cub"],
+    intent: [["abyss-leviathan"], ["wave-knight"], ["pearl-guardian"]],
+    hint: "🌑 ECLIPSE TURN: the wheel reverses — ▲ Ember now burns ● Tide! Every 4th turn flips the counters.",
+  },
+  {
+    id: "backward-wheel", name: "16 · BACKWARD WHEEL", foe: "SISTER ECLIPSE",
+    face: "🌑", hue: "#c792ff", accessory: "moon", energy: 6, foeHp: 15, eclipse: true,
+    hand: ["thorn-matriarch", "vine-archer", "mist-minnow", "comet-child"],
+    intent: [["pyre-titan"], ["lantern-brute"], ["moss-golem"]],
+    hint: "Eclipse: ◆ Thorn now drinks ▲ Ember. Fuse the Thorn pair and hunt the Titan.",
+  },
+  {
+    id: "colossus", name: "17 · COLOSSUS", foe: "THE HOLLOW KING",
+    face: "🦌", hue: "#a8e63d", accessory: "antler", energy: 7, foeHp: 20,
+    hand: ["ember-colossus", "ember-wisp", "rain-sprite"],
+    intent: [["verdant-colossus"], ["elder-briar"], ["fern-knight"]],
+    hint: "A 5-cost legendary, fused with a wisp. Even colossi can become Radiant.",
+  },
+  {
+    id: "venom-rose", name: "18 · VENOM ROSE", foe: "MOTHER BRIAR",
+    face: "🌹", hue: "#58d977", accessory: "rose", energy: 6, foeHp: 11,
+    hand: ["venom-rose", "ash-dragon", "acorn-imp"],
+    intent: [["coral-queen"], ["ice-warden"], ["tide-archer"]],
+    hint: "Thorn learned to burn. Fuse rose and imp — burn scorches through Guard at clash end.",
+  },
+  {
+    id: "radiant-star", name: "19 · RADIANT STAR", foe: "MADAME MOTH",
+    face: "🦋", hue: "#d9a8ff", accessory: "wings", energy: 6, foeHp: 21,
+    hand: ["comet-knight", "starlight-bard", "cinder-sprite", "briar-cub", "mist-minnow"],
+    intent: [["eclipse-knight"], ["moss-golem"], ["pearl-guardian"]],
+    hint: "Four suits, one Radiant Star. FULL LANTERN stacks with everything.",
+  },
+  {
+    id: "eclipse-fusion", name: "20 · ECLIPSE FUSION", foe: "CAPTAIN COMET",
+    face: "☄️", hue: "#ffb03a", accessory: "comet", energy: 6, foeHp: 22, eclipse: true,
+    hand: ["flare-fox", "spark-duelist", "briar-cub", "mist-minnow"],
+    intent: [["abyss-leviathan"], ["wave-knight"], ["pearl-guardian"]],
+    hint: "Eclipse AND fusion: Radiant Ember devours Tide while the wheel runs backward.",
+  },
+  {
+    id: "radiant-thorns", name: "21 · RADIANT THORNS", foe: "THE ASH ADMIRAL",
+    face: "⚓", hue: "#ff8a5c", accessory: "anchor", energy: 8, foeHp: 18,
+    hand: ["elder-briar", "hollow-stag", "acorn-imp", "comet-child"],
+    intent: [["ash-dragon"], ["furnace-knight"], ["cinder-knight"]],
+    hint: "Fuse the two great Thorns. Radiant power flips a lane thorns alone never could.",
+  },
+  {
+    id: "dance-of-lanterns", name: "22 · DANCE OF LANTERNS", foe: "MADAME MOTH",
+    face: "🦋", hue: "#d9a8ff", accessory: "wings", energy: 6, foeHp: 14,
+    hand: ["pyre-dancer", "mist-dancer", "eclipse-dancer", "cinder-sprite"],
+    intent: [["moss-golem"], ["abyss-leviathan"], ["thorn-matriarch"]],
+    hint: "Three dancers, three rallies. Where each stands powers the others.",
+  },
+  {
+    id: "moonfall", name: "23 · MOONFALL", foe: "THE DROWNED QUEEN",
+    face: "👑", hue: "#3fd2c9", accessory: "crown", energy: 8, foeHp: 19,
+    hand: ["moonfall-leviathan", "coral-queen", "rain-sprite", "dust-sprite"],
+    intent: [["ember-colossus"], ["pyre-queen"], ["ash-dragon"]],
+    hint: "Fuse the leviathan and the queen — a Radiant tide against a wall of fire.",
+  },
+  {
+    id: "last-eclipse", name: "24 · THE LAST ECLIPSE", foe: "THE LANTERN WARDEN",
+    face: "🏮", hue: "#ffd76a", accessory: "lantern", energy: 8, foeHp: 24, eclipse: true,
+    hand: ["eclipse-dragon", "nova-knight", "comet-knight", "cinder-sprite", "briar-cub"],
+    intent: [["verdant-colossus"], ["ember-colossus"], ["moonfall-leviathan"]],
+    hint: "Everything: eclipse wheel, Radiant fusion, surge. Exactly lethal — one clash.",
   },
 ];

@@ -1,23 +1,32 @@
-// combo-rules.js — lane power maths and the four stackable combos:
+// combo-rules.js — lane power maths and the five stackable combos:
 // CHAIN (3 of a suit), RUN (consecutive costs), TRIANGLE (Ember+Tide+Thorn),
-// FULL LANTERN (all four suits). Pure functions, previewed live before CLASH.
+// FULL LANTERN (all four suits) and RADIANT (a fused card takes the field).
+// Pure functions, previewed live before CLASH. Eclipse-aware throughout.
 
-import { SUIT_ORDER, suitCounters } from "./cards-and-suits.js";
+import { SUIT_ORDER, effectsOf, suitCounters } from "./cards-and-suits.js";
+
+/** Total of one effect kind across cards (Radiant fusions carry two). */
+export function effectTotal(cards, kind) {
+  return cards.reduce((sum, c) =>
+    sum + effectsOf(c).filter((e) => e.kind === kind).reduce((s, e) => s + e.amount, 0), 0);
+}
 
 /**
  * Power of one side of a lane: raw power, +2 per card countering an opposing
  * suit, +1 per Star (wild spark), surge bonuses, rally from other lanes.
  */
-export function lanePower(myCards, opposingCards, rallyBonus = 0, relics = []) {
+export function lanePower(myCards, opposingCards, rallyBonus = 0, relics = [], eclipse = false) {
   let total = rallyBonus;
+  const counterBonus = eclipse && relics.includes("eclipse-charm") ? 4 : 2;
   for (const c of myCards) {
     total += c.power;
     if (c.suit === "ember" && relics.includes("ember-heart")) total += 1;
-    if (c.suit === "star") total += 1;
-    const counters = opposingCards.some((o) => suitCounters(c.suit, o.suit));
+    if (c.suit === "star") total += relics.includes("star-sigil") ? 2 : 1;
+    if (c.radiant && relics.includes("radiant-prism")) total += 3;
+    const counters = opposingCards.some((o) => suitCounters(c.suit, o.suit, eclipse));
     if (counters) {
-      total += 2;
-      if (c.effectKind === "surge") total += c.effectAmount;
+      total += counterBonus;
+      total += effectTotal([c], "surge");
     }
   }
   return total;
@@ -25,7 +34,7 @@ export function lanePower(myCards, opposingCards, rallyBonus = 0, relics = []) {
 
 /** Rally power a side's cards grant to each of its OTHER lanes. */
 export function rallyFrom(cards) {
-  return cards.filter((c) => c.effectKind === "rally").reduce((s, c) => s + c.effectAmount, 0);
+  return effectTotal(cards, "rally");
 }
 
 /**
@@ -48,6 +57,9 @@ export function evaluateCombos(playedCards, relics = []) {
 
   if (suitSet.has("ember") && suitSet.has("tide") && suitSet.has("thorn")) {
     combos.push({ id: "triangle", label: "TRIANGLE ▲●◆", bonus: 6 });
+  }
+  if (playedCards.some((c) => c.radiant)) {
+    combos.push({ id: "radiant", label: "RADIANT FUSION ✦", bonus: 2 });
   }
   let heal = 0;
   if (suitSet.size === 4) {
@@ -72,6 +84,6 @@ export function overkillRule(relics = []) {
 
 /** Guard total a side's lane cards provide against incoming lane damage. */
 export function guardFrom(cards, relics = []) {
-  const base = cards.filter((c) => c.effectKind === "guard").reduce((s, c) => s + c.effectAmount, 0);
+  const base = effectTotal(cards, "guard");
   return base > 0 && relics.includes("thorn-crown") ? base + 2 : base;
 }

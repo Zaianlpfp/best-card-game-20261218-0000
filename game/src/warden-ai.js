@@ -1,6 +1,7 @@
 // warden-ai.js — the Warden's brain. It commits face-up intent cards with
-// real logic: spread across lanes, favour its suits, guard when hurt, strike
-// when the player is low, and (at high skill) bait counters it can punish.
+// real logic shaped by its intent PATTERN: spread (threaten every lane),
+// stack (crush one lane), guard (turtle behind Guard/Heal), aggro (raw
+// power + Strike) or bait (cheap lures whose counter is expensive).
 
 import { suitCounters } from "./cards-and-suits.js";
 
@@ -13,8 +14,12 @@ function scorePlacement(state, card, laneIndex, alreadyInLane) {
   const e = state.enemy, p = state.player;
   let score = card.power * 2 - card.cost;               // raw efficiency
   if (state.warden.deckSuits.includes(card.suit)) score += 2; // favoured suit
-  if (alreadyInLane === 0) score += 5;                   // spread: threaten every lane
-  if (alreadyInLane >= 2) score -= 6;                    // don't over-stack one lane
+  const pattern = state.warden.pattern || "spread";
+  if (pattern === "spread") { if (alreadyInLane === 0) score += 5; if (alreadyInLane >= 2) score -= 6; }
+  if (pattern === "stack") { score += alreadyInLane * 6; if (alreadyInLane === 0 && state.lanes.some((l) => l.enemyCards.length)) score -= 3; }
+  if (pattern === "guard") { if (card.effectKind === "guard") score += 6; if (card.effectKind === "heal") score += 4; if (alreadyInLane === 0) score += 3; }
+  if (pattern === "aggro") { score += card.power; if (card.effectKind === "strike" || card.effectKind === "burn") score += 4; }
+  if (pattern === "bait") { if (card.cost <= 2 && alreadyInLane === 0) score += 6; if (card.cost >= 4) score -= 2; }
   if (card.effectKind === "guard" && e.hp < e.maxHp * 0.45) score += 5;  // turtle when hurt
   if (card.effectKind === "strike" && p.hp <= 14) score += 5;            // go for the kill
   if (card.effectKind === "heal" && e.hp < e.maxHp * 0.6) score += 4;
@@ -22,6 +27,8 @@ function scorePlacement(state, card, laneIndex, alreadyInLane) {
   if (card.suit === "star") score += 1;                  // wild is hard to counter
   // High-skill Wardens bait: a lone cheap card whose counter is expensive.
   if (state.warden.skill >= 0.8 && card.cost <= 2 && alreadyInLane === 0) score += 2;
+  // On Eclipse turns the wheel reverses — clever Wardens lean on wild Star.
+  if (state.eclipse && card.suit === "star") score += 3;
   return score;
 }
 
@@ -61,5 +68,5 @@ export function chooseWardenIntent(state) {
 /** Which of the player's hand cards counter the intent in a lane (for glow hints). */
 export function counteringCards(state, laneIndex) {
   const intent = state.lanes[laneIndex].enemyCards;
-  return state.player.hand.filter((c) => intent.some((o) => suitCounters(c.suit, o.suit)));
+  return state.player.hand.filter((c) => intent.some((o) => suitCounters(c.suit, o.suit, state.eclipse)));
 }

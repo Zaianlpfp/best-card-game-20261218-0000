@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LANTERNFALL v2 — 72 Cards · 8 Wardens · 12 Lethal Puzzles</title>
+<title>LANTERNFALL v3 — 96 Cards · 12 Wardens · 24 Lethal Puzzles · Eclipse Turns + Radiant Fusion</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,14 +15,16 @@
     <section id="screen-title" class="screen">
       <div id="title-fan" aria-hidden="true"></div>
       <div id="title-core">
-        <div id="title-kicker">72 CARDS · 8 WARDENS · 12 LETHAL PUZZLES</div>
+        <div id="title-kicker">96 CARDS · 12 WARDENS · 24 PUZZLES · ECLIPSE + FUSION</div>
         <h1 id="title-logo">LANTERN<span>FALL</span></h1>
-        <p id="title-tag">Read the Warden's hand. Counter every lane.<br>Light all four suits and the lantern falls.</p>
+        <p id="title-tag">Read the Warden's hand. Counter every lane. Fuse Radiant cards —<br>and when the Eclipse turns the wheel backward, counter <i>that</i>.</p>
         <nav id="title-menu">
-          <button id="btn-campaign" class="menu-btn primary">⚔ CAMPAIGN — 8 WARDENS</button>
+          <button id="btn-campaign" class="menu-btn primary">⚔ CAMPAIGN — 12 WARDENS</button>
+          <button id="btn-endless" class="menu-btn">♾ ENDLESS ASCENT</button>
           <button id="btn-quick" class="menu-btn">✦ QUICK DUEL</button>
           <button id="btn-puzzles" class="menu-btn">☠ LETHAL PUZZLES</button>
           <button id="btn-daily" class="menu-btn">📅 DAILY DUEL</button>
+          <button id="btn-collection" class="menu-btn">🂠 COLLECTION</button>
           <button id="btn-how" class="menu-btn">? HOW TO PLAY</button>
         </nav>
         <div id="difficulty-row" aria-label="Difficulty ladder">
@@ -32,7 +34,7 @@
           <button class="diff-btn" data-diff="inferno">🌋 INFERNO</button>
         </div>
         <div id="title-map" aria-label="Campaign map"></div>
-        <div id="title-foot">Drag, click, or keys 1–7 + Q/W/E + Enter · M mute · progress saved on this device</div>
+        <div id="title-foot">Drag, click, or keys 1–7 + Q/W/E + Enter · FUSE: select a card, click a same-suit card · M mute · saved on this device</div>
       </div>
     </section>
 
@@ -52,8 +54,11 @@
         <div class="how-card"><h3>2 · SPEND LANTERNLIGHT</h3><p>Drag a card onto a lane, click card then lane, or keys 1–7 then Q / W / E. Energy refills and grows each turn. Click a played card to take it back.</p></div>
         <div class="how-card"><h3>3 · CLASH!</h3><p>Higher lane power wins the lane and deals the difference as damage. Win a lane by 8+ for a <b>LANTERN SURGE</b>: +3 damage and heal 1.</p></div>
         <div class="how-card"><h3>THE SUIT TRIANGLE</h3><p><b class="c-ember">▲ Ember</b> burns <b class="c-thorn">◆ Thorn</b> · <b class="c-thorn">◆ Thorn</b> drinks <b class="c-tide">● Tide</b> · <b class="c-tide">● Tide</b> drowns <b class="c-ember">▲ Ember</b>. A countering card gains <b>+2 power</b>. <b class="c-star">✦ Star</b> is wild: +1 anywhere.</p></div>
-        <div class="how-card"><h3>COMBOS — FOUR WAYS</h3><p><b>CHAIN</b> 3 of one suit +5 · <b>RUN</b> costs 1-2-3 or 2-3-4 +5 · <b>TRIANGLE</b> Ember+Tide+Thorn +6 · <b>FULL LANTERN</b> all 4 suits +9 and heal 3. Combos stack — watch the live preview.</p></div>
-        <div class="how-card"><h3>72 CARDS · 8 WARDENS</h3><p>Strike, guard, burn, freeze, leech, rally, surge, kindle, thorns and more. Win to draft 1 of 3 cards and claim a relic. Then try the 12 Lethal Puzzles and the Daily Duel.</p></div>
+        <div class="how-card"><h3>🌑 ECLIPSE TURN</h3><p>Every <b>4th turn</b> the counter wheel <b>reverses</b>: Ember burns Tide, Tide drinks Thorn, Thorn eats Ember. The banner warns you a turn ahead — plan your counters around the dark.</p></div>
+        <div class="how-card"><h3>✦ FUSION — RADIANT CARDS</h3><p>Select a hand card, then click a <b>same-suit</b> card: for 1⚡ they fuse into one <b>RADIANT</b> card — combined power +2, both effects, one lane slot. Once per turn. Built to trigger LANTERN SURGE.</p></div>
+        <div class="how-card"><h3>COMBOS — FIVE WAYS</h3><p><b>CHAIN</b> 3 of one suit +5 · <b>RUN</b> costs 1-2-3 or 2-3-4 +5 · <b>TRIANGLE</b> Ember+Tide+Thorn +6 · <b>FULL LANTERN</b> all 4 suits +9 and heal 3 · <b>RADIANT FUSION</b> +2. Combos stack — watch the live preview.</p></div>
+        <div class="how-card"><h3>96 CARDS · 12 WARDENS · 16 RELICS</h3><p>Eight legendaries, eleven effect kinds, Wardens with spread/stack/guard/aggro/bait intent patterns. Win to draft 1 of 3 cards and claim a relic. Then: 24 Lethal Puzzles, Daily Duel, and the endless ladder.</p></div>
+        <div class="how-card"><h3>♾ ENDLESS ASCENT</h3><p>Climb floor after floor against ever-stronger Wardens. HP carries over (+8 heal per floor), draft every floor, a relic every 3rd. How high does your lantern climb?</p></div>
       </div>
       <button id="btn-how-back" class="menu-btn primary">← BACK TO TITLE</button>
     </section>
@@ -77,6 +82,7 @@
         <button id="btn-mute" title="Mute (M)">♪</button>
       </header>
 
+      <div id="eclipse-banner" class="hidden"></div>
       <div id="lanes"></div>
 
       <div id="combo-banner"></div>
@@ -90,7 +96,7 @@
         </div>
         <div id="hand-zone">
           <div id="hand"></div>
-          <div id="hand-hint">Drag a card to a lane · or click card → lane · keys 1–7 + Q/W/E · Enter = CLASH</div>
+          <div id="hand-hint">Drag/click card → lane · keys 1–7 + Q/W/E · select + same-suit card = ✦ FUSE (1⚡) · Enter = CLASH</div>
         </div>
         <div id="action-zone">
           <div id="pile-counts"></div>
@@ -127,6 +133,35 @@
         <button id="btn-loss-title" class="menu-btn">TITLE</button>
       </div>
     </section>
+
+    <!-- ======== COLLECTION / RECORDS ======== -->
+    <section id="screen-collection" class="screen hidden">
+      <h2 class="screen-heading">🂠 COLLECTION — 96 CARDS</h2>
+      <div id="collection-stats"></div>
+      <div id="collection-achievements"></div>
+      <div id="collection-filters">
+        <button class="collection-filter diff-btn" data-suit="all">ALL 96</button>
+        <button class="collection-filter diff-btn" data-suit="ember">▲ EMBER</button>
+        <button class="collection-filter diff-btn" data-suit="tide">● TIDE</button>
+        <button class="collection-filter diff-btn" data-suit="thorn">◆ THORN</button>
+        <button class="collection-filter diff-btn" data-suit="star">✦ STAR</button>
+        <button id="btn-collection-back" class="menu-btn primary">← TITLE</button>
+      </div>
+      <div id="collection-relics"></div>
+      <div id="collection-grid"></div>
+    </section>
+
+    <!-- ======== FIRST-TIME TUTORIAL OVERLAY ======== -->
+    <div id="tutorial-overlay" class="hidden">
+      <div id="tutorial-card">
+        <h2>🏮 WELCOME, LANTERNBEARER</h2>
+        <div class="tut-step"><b>1 · READ</b> — the Warden plays face-up into 3 lanes. Counter each lane: ▲ Ember burns ◆ Thorn, ◆ Thorn drinks ● Tide, ● Tide drowns ▲ Ember (+2 power). ✦ Star is wild.</div>
+        <div class="tut-step"><b>2 · PLAY</b> — drag or click cards into lanes, then <b>CLASH!</b> Higher lane power deals the difference. Win a lane by 8+ for a LANTERN SURGE.</div>
+        <div class="tut-step"><b>3 · ✦ FUSE</b> — select a card, click a same-suit card: they merge into a RADIANT card (1⚡, once per turn).</div>
+        <div class="tut-step"><b>4 · 🌑 ECLIPSE</b> — every 4th turn the counter wheel reverses. Watch for the warning banner!</div>
+        <button id="btn-tutorial-start" class="menu-btn primary">LIGHT THE LANTERN →</button>
+      </div>
+    </div>
 
     <div id="toast" class="hidden"></div>
   </div>
