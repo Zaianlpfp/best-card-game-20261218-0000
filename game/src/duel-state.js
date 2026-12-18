@@ -23,7 +23,7 @@ export function createDuel({ warden, draftedCardIds = [], relics = [], rng = Mat
   const playerMaxHp = diff.playerHp + (relics.includes("dawn-lantern") ? 6 : 0);
   const state = {
     warden: scaled, relics, rng, difficulty: diff.id,
-    turn: 0, eclipse: false, fusionsThisTurn: 0,
+    turn: 0, eclipse: false, fusionsThisTurn: 0, shattered: false, cursedLane: null,
     phase: "planning", // planning | clashing | won | lost
     player: { hp: playerStartHp ?? playerMaxHp, maxHp: playerMaxHp, energy: 0, maxEnergy: 0, deck: buildPlayerDeck(draftedCardIds, rng), hand: [], discard: [], burn: 0, kindleBonus: 0, frozen: 0 },
     enemy: { hp: scaled.hp, maxHp: scaled.hp, energy: 0, maxEnergy: 0, deck: buildWardenDeck(scaled, rng), hand: [], discard: [], burn: 0, frozen: 0 },
@@ -51,7 +51,7 @@ export function createPuzzleDuel(puzzle, rng = Math.random) {
   };
   return {
     warden: foe, relics: [], rng, difficulty: "puzzle", puzzle,
-    turn: puzzle.eclipse ? 4 : 1, eclipse: !!puzzle.eclipse, fusionsThisTurn: 0,
+    turn: puzzle.eclipse ? 4 : 1, eclipse: !!puzzle.eclipse, fusionsThisTurn: 0, shattered: false, cursedLane: null,
     phase: "planning",
     player: { hp: 30, maxHp: 30, energy: puzzle.energy, maxEnergy: puzzle.energy, deck: [], hand: puzzle.hand.map(instantiate), discard: [], burn: 0, kindleBonus: 0, frozen: 0 },
     enemy: { hp: puzzle.foeHp, maxHp: puzzle.foeHp, energy: 0, maxEnergy: 0, deck: [], hand: [], discard: [], burn: 0, frozen: 0 },
@@ -178,7 +178,7 @@ export function laneTotals(state) {
     const rallyIn = state.lanes.reduce((s, l, j) => (j === i ? s : s + rallyFrom(l.playerCards)), 0);
     const enemyRallyIn = state.lanes.reduce((s, l, j) => (j === i ? s : s + rallyFrom(l.enemyCards)), 0);
     const player = lane.playerCards.length
-      ? lanePower(lane.playerCards, lane.enemyCards, rallyIn, state.relics, state.eclipse) + comboPerLane : 0;
+      ? lanePower(lane.playerCards, lane.enemyCards, rallyIn, state.relics, state.eclipse, state.cursedLane === i) + comboPerLane : 0;
     const enemy = lane.enemyCards.length
       ? lanePower(lane.enemyCards, lane.playerCards, enemyRallyIn, [], state.eclipse) : 0;
     return { player, enemy };
@@ -208,6 +208,8 @@ export function resolveClash(state) {
     if (pp > ep) {
       result = "won";
       lanesWonThisClash++;
+      // KINDLED EVOLUTION: lane-winning cards return ★ KINDLED (+2 power).
+      for (const c of lane.playerCards) if (!c.kindled) { c.kindled = true; c.power += 2; report.kindled = (report.kindled || 0) + 1; }
       const strike = effectTotal(lane.playerCards, "strike");
       damage = Math.max(0, pp - ep
         + strike + (strike > 0 && state.relics.includes("ember-fang") ? 1 : 0)
@@ -280,6 +282,21 @@ export function resolveClash(state) {
     lane.enemyCards = [];
   }
   if (report.drew) drawCards(p, report.drew, state.rng);
+
+  state.stats.kindled = (state.stats.kindled || 0) + (report.kindled || 0);
+
+  // SHATTERED LANTERN — boss phase: at half health the Warden's lantern
+  // cracks, one lane turns CURSED (your counters bite back there) and the
+  // intent turns aggro. Once per duel, never in puzzles.
+  report.shattered = false;
+  if (!state.shattered && state.difficulty !== "puzzle" && e.hp > 0 && e.hp * 2 <= e.maxHp) {
+    state.shattered = true;
+    state.cursedLane = state.turn % 3;
+    state.warden = { ...state.warden, pattern: "aggro", skill: Math.min(1, state.warden.skill + 0.1) };
+    report.shattered = true;
+    report.cursedLane = state.cursedLane;
+    state.stats.shatters = (state.stats.shatters || 0) + 1;
+  }
 
   state.lastClash = report;
   if (e.hp <= 0) { e.hp = 0; state.phase = "won"; }

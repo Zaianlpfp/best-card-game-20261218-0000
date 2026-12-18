@@ -3,7 +3,7 @@
 // energy bars, the combo preview banner, title fan and campaign map.
 
 import { CARD_POOL, SUITS, SUIT_ORDER, cardArtSvg, instantiate, isEclipseWarningTurn, suitShapeSvg, suitCounters } from "./cards-and-suits.js";
-import { RELICS, WARDENS, wardenPortraitSvg } from "./campaign-wardens.js";
+import { OATHS, RELICS, WARDENS, wardenPortraitSvg } from "./campaign-wardens.js";
 import { LANE_KEYS, allPlayedCards, laneTotals } from "./duel-state.js";
 import { evaluateCombos, overkillRule } from "./combo-rules.js";
 
@@ -23,7 +23,7 @@ export function showScreen(name) {
  */
 export function cardElement(card, { keyTag = null, classes = "", compact = false } = {}) {
   const el = document.createElement("div");
-  el.className = `card suit-${card.suit} ${card.name.length > 13 ? "long-name" : ""} ${card.radiant ? "radiant" : ""} ${classes}`;
+  el.className = `card suit-${card.suit} ${card.name.length > 13 ? "long-name" : ""} ${card.radiant ? "radiant" : ""} ${card.kindled ? "kindled" : ""} ${classes}`;
   el.dataset.uid = card.uid;
   el.title = `${card.name} — ${card.effectText}`;
   el.innerHTML = `
@@ -33,7 +33,8 @@ export function cardElement(card, { keyTag = null, classes = "", compact = false
       <span class="suit-tag">${suitShapeSvg(card.suit)}${SUITS[card.suit].name}</span>
     </div>
     ${card.radiant ? `<span class="radiant-tag">✦ RADIANT</span>` : ""}
-    <div class="card-effect">${compact ? card.effectShort : card.effectText}</div>
+    ${card.kindled ? `<span class="kindled-tag">★ KINDLED +2</span>` : ""}
+    <div class="card-effect">${card.effectShort}</div>
     <div class="power-badge"><small>PWR</small>${card.power}</div>`;
   return el;
 }
@@ -91,7 +92,10 @@ function statusText(side, isPlayer) {
 /** ECLIPSE TURN banner: the reversed wheel, announced loud and clear. */
 export function renderEclipseBanner(state) {
   const el = $("eclipse-banner");
-  if (state.eclipse) {
+  if (state.shattered) {
+    el.innerHTML = `💥 SHATTERED — ${["EMBER GATE", "MOON BRIDGE", "THORN STAIR"][state.cursedLane]} CURSED: counters −2 there${state.eclipse ? " · 🌑 ECLIPSE: wheel reversed" : ""}!`;
+    el.className = "shatter-on";
+  } else if (state.eclipse) {
     el.innerHTML = `🌑 ECLIPSE TURN — THE WHEEL REVERSES! ▲ Ember burns ● Tide · ● Tide drinks ◆ Thorn · ◆ Thorn eats ▲ Ember`;
     el.className = "eclipse-on";
   } else if (isEclipseWarningTurn(state.turn) && state.difficulty !== "puzzle") {
@@ -109,11 +113,11 @@ export function renderDuel(state, ui, handlers) {
   const banner = $("mode-banner");
   if (ui.modeBanner) { banner.textContent = ui.modeBanner; banner.classList.remove("hidden"); }
   else banner.classList.add("hidden");
-  $("warden-portrait").innerHTML = wardenPortraitSvg(state.warden);
-  $("warden-name").textContent = state.warden.name;
+  $("warden-portrait").innerHTML = wardenPortraitSvg(state.warden, state.shattered);
+  $("warden-name").textContent = state.warden.name + (state.shattered ? " 💥" : "");
   hpBar($("warden-hp-fill"), $("warden-hp-text"), e.hp, e.maxHp);
   $("warden-status").textContent = statusText(e, false)
-    || `${state.warden.title}${state.warden.pattern ? ` · intent: ${state.warden.pattern.toUpperCase()}` : ""}`;
+    || `${OATHS[state.warden.id] || state.warden.title}${state.warden.pattern ? ` · intent: ${state.warden.pattern.toUpperCase()}` : ""}`;
   renderEclipseBanner(state);
   $("taunt-bubble").textContent = `“${state.taunt}”`;
   const enemyHand = $("enemy-hand");
@@ -128,12 +132,12 @@ export function renderDuel(state, ui, handlers) {
   lanesEl.innerHTML = "";
   state.lanes.forEach((lane, i) => {
     const laneEl = document.createElement("div");
-    laneEl.className = "lane" + (ui.selectedUid || ui.highlightLanes ? " targetable" : "");
+    laneEl.className = "lane" + (ui.selectedUid || ui.highlightLanes ? " targetable" : "") + (state.cursedLane === i ? " cursed" : "");
     laneEl.dataset.lane = i;
     const verdict = ui.verdicts && ui.verdicts[i];
     if (verdict) laneEl.classList.add(verdict.result === "won" ? "won" : verdict.result === "lost" ? "lost" : "");
     laneEl.innerHTML = `
-      <div class="lane-head"><span class="lane-name">${lane.name}</span><span class="lane-key">${LANE_KEYS[i]}</span></div>
+      <div class="lane-head"><span class="lane-name">${state.cursedLane === i ? "☠ CURSED · " : ""}${lane.name}</span><span class="lane-key">${LANE_KEYS[i]}</span></div>
       <div class="lane-side enemy-side">
         <div class="lane-power ${totals[i].enemy > totals[i].player ? "leading" : totals[i].enemy < totals[i].player ? "trailing" : ""}">
           <div class="pow-num">${totals[i].enemy}</div><div class="pow-label">WARDEN</div></div>
@@ -151,7 +155,7 @@ export function renderDuel(state, ui, handlers) {
     const playerCardsEl = laneEl.querySelector(".player-cards");
     if (!lane.playerCards.length) playerCardsEl.innerHTML = `<div class="lane-empty">drag a card here</div>`;
     lane.playerCards.forEach((c) => {
-      const counters = lane.enemyCards.some((o) => suitCounters(c.suit, o.suit, state.eclipse));
+      const counters = state.cursedLane !== i && lane.enemyCards.some((o) => suitCounters(c.suit, o.suit, state.eclipse));
       const el = cardElement(c, { classes: counters ? "counter-glow" : "", compact: true });
       el.title = "Click to take back";
       el.addEventListener("click", (ev) => { ev.stopPropagation(); handlers.onReturnCard(c.uid); });

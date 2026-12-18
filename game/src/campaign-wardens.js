@@ -114,6 +114,16 @@ export const DIFFICULTIES = [
 ];
 export const difficultyById = (id) => DIFFICULTIES.find((d) => d.id === id) || DIFFICULTIES[1];
 
+/** Each Warden's OATH — the promise shown on the duel table all fight long. */
+export const OATHS = {
+  nib: "OATH: steal the light, fear the dark", brine: "OATH: the tide collects every lantern",
+  moth: "OATH: every porch light is hers", cinder: "OATH: snuff what he once lit",
+  bellkeeper: "OATH: toll the wheel backward", briar: "OATH: prune every hero",
+  drowned: "OATH: drown the court in rust", comet: "OATH: outrun the eclipse",
+  eclipse: "OATH: collect every unlit moon", hollow: "OATH: fill the empty throne",
+  "ash-admiral": "OATH: burn the fleet, keep the flags", warden: "OATH: no lantern leaves the wall",
+};
+
 export const RELICS = [
   { id: "ember-heart", name: "EMBER HEART", text: "Your Ember cards gain +1 power.", icon: "▲" },
   { id: "tide-pearl", name: "TIDE PEARL", text: "Heal 2 at the start of every turn.", icon: "●" },
@@ -155,7 +165,7 @@ export const DRAFT_POOL = [
 ];
 
 /** Original hooded-Warden portrait as inline SVG, recoloured per Warden. */
-export function wardenPortraitSvg(warden) {
+export function wardenPortraitSvg(warden, shattered = false) {
   const c = warden.hue;
   const extras = {
     candle: `<rect x="70" y="18" width="9" height="26" rx="3" fill="#fff6e0"/><path d="M74 4 Q82 14 74 20 Q67 14 74 4Z" fill="#ffc93d"/>`,
@@ -179,5 +189,6 @@ export function wardenPortraitSvg(warden) {
     <circle cx="40" cy="52" r="5" fill="#ffe28a"/><circle cx="60" cy="52" r="5" fill="#ffe28a"/>
     <path d="M40 68 Q50 62 60 68" stroke="#ffe28a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
     ${extras[warden.accessory] || ""}
+    ${shattered ? `<path d="M50 6 L44 30 L58 44 L46 62 L56 84 L50 98 M44 30 L28 38 M58 44 L76 50 M46 62 L30 72" stroke="#e8dcff" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="50" cy="46" r="44" fill="none" stroke="#c21847" stroke-width="4" stroke-dasharray="8 6"/>` : ""}
   </svg>`;
 }

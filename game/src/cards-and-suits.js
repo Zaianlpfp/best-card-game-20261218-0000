@@ -55,7 +55,16 @@ export function cardArtSvg(card) {
   const radiantRing = card.radiant
     ? `<circle cx="50" cy="50" r="46" fill="none" stroke="#ffe28a" stroke-width="5" stroke-dasharray="10 7"/><circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,226,138,.55)" stroke-width="3"/>`
     : "";
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">${wings}${shape}${horns}${halo}${eyes}${mouth}${sparkles}${radiantRing}</svg>`;
+  // Silhouette by name keyword, so the 96 read as creatures, not recolors.
+  const n = card.name.toLowerCase();
+  const kind =
+    /dragon|phoenix|djinn/.test(n) ? `<path d="M22 44 Q2 22 8 6 Q24 16 30 34 Z M78 44 Q98 22 92 6 Q76 16 70 34 Z" fill="rgba(255,215,106,.9)"/>` :
+    /queen|oracle|witch|siren|matriarch/.test(n) ? `<path d="M32 22 L38 8 L50 18 L62 8 L68 22 Z" fill="#ffc93d" stroke="#b8860b" stroke-width="2"/>` :
+    /knight|guardian|warden|golem|colossus|titan|brute/.test(n) ? `<path d="M50 78 L72 70 L72 92 Q50 100 28 92 L28 70 Z" fill="rgba(20,16,33,.55)" stroke="#ffe28a" stroke-width="3"/>` :
+    /fox|hound|stag|serpent|leviathan|kraken/.test(n) ? `<path d="M30 26 L24 6 L42 18 Z M70 26 L76 6 L58 18 Z" fill="rgba(255,255,255,.9)"/>` :
+    /treant|tree|briar|rose|bloom|moss|vine/.test(n) ? `<circle cx="28" cy="20" r="10" fill="rgba(88,217,119,.85)"/><circle cx="72" cy="20" r="10" fill="rgba(88,217,119,.85)"/><circle cx="50" cy="12" r="9" fill="rgba(255,77,109,.9)"/>` :
+    /eclipse|moon|nova|star|comet|galaxy|zenith|supernova/.test(n) ? `<path d="M50 0 L55 14 L70 8 L58 20 L72 26 L56 28 L60 42 L50 30 L40 42 L44 28 L28 26 L42 20 L30 8 L45 14 Z" fill="#ffe28a"/>` : "";
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${wings}${shape}${kind}${horns}${halo}${eyes}${mouth}${sparkles}${radiantRing}</svg>`;
 }
 
 // Eleven effect kinds: strike (bonus hero damage when its lane is won), guard

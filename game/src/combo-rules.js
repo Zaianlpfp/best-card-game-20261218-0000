@@ -15,18 +15,19 @@ export function effectTotal(cards, kind) {
  * Power of one side of a lane: raw power, +2 per card countering an opposing
  * suit, +1 per Star (wild spark), surge bonuses, rally from other lanes.
  */
-export function lanePower(myCards, opposingCards, rallyBonus = 0, relics = [], eclipse = false) {
+export function lanePower(myCards, opposingCards, rallyBonus = 0, relics = [], eclipse = false, cursed = false) {
   let total = rallyBonus;
   const counterBonus = eclipse && relics.includes("eclipse-charm") ? 4 : 2;
   for (const c of myCards) {
     total += c.power;
     if (c.suit === "ember" && relics.includes("ember-heart")) total += 1;
-    if (c.suit === "star") total += relics.includes("star-sigil") ? 2 : 1;
+    if (c.suit === "star") total += cursed ? 0 : relics.includes("star-sigil") ? 2 : 1;
     if (c.radiant && relics.includes("radiant-prism")) total += 3;
     const counters = opposingCards.some((o) => suitCounters(c.suit, o.suit, eclipse));
     if (counters) {
-      total += counterBonus;
-      total += effectTotal([c], "surge");
+      // CURSED LANE (boss SHATTER phase): the counter wheel bites back —
+      // countering cards lose 2 power instead of gaining it, surge is dead.
+      total += cursed ? -2 : counterBonus + effectTotal([c], "surge");
     }
   }
   return total;

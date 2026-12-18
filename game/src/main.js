@@ -261,6 +261,8 @@ function clash() {
     duel.lanes.forEach((lane, i) => { lane.playerCards = laneSnapshot[i].playerCards; lane.enemyCards = laneSnapshot[i].enemyCards; });
     verdicts = report.lanes;
     render();
+    if (report.shattered) { showToast(`💥 SHATTERED LANTERN! The ${duel.lanes[report.cursedLane].name} is CURSED — your counters bite back there!`); shakeStage(); }
+    else if (report.kindled) showToast(`★ ${report.kindled} card${report.kindled > 1 ? "s" : ""} KINDLED — +2 power for the rest of the duel!`);
     if (report.combo.combos.length) { sfx.combo(); popNumber($("combo-banner"), `COMBO +${report.combo.bonusPower}`, "#ffd76a"); }
     document.querySelectorAll(".lane").forEach((laneEl, i) => {
       const r = report.lanes[i];
@@ -493,11 +495,15 @@ function shotCover() {
   duel = createDuel({ warden: WARDENS[11], relics: progress.relics, rng: seededRng(20261218), difficulty: "inferno" });
   duel.turn = 8;
   duel.eclipse = true;
+  duel.shattered = true;
+  duel.cursedLane = 1;
+  duel.warden = { ...duel.warden, pattern: "aggro" };
   duel.fusionsThisTurn = 1;
   duel.player.hp = 24; duel.enemy.hp = 21;
   duel.player.maxEnergy = 8; duel.player.energy = 6;
-  duel.taunt = "The eclipse turns the wheel backward, Lanternbearer!";
+  duel.taunt = "You cracked my lantern — now the bridge itself bites back!";
   duel.player.hand = ["eclipse-dragon", "deep-siren", "hollow-stag", "zenith-queen", "flare-fox"].map(instantiate);
+  duel.player.hand[0].kindled = true; duel.player.hand[0].power += 2;
   duel.enemy.hand = ["briar-cub", "vine-archer", "moss-golem", "comet-child"].map(instantiate);
   duel.player.deck = duel.player.deck.slice(0, 11);
   duel.player.discard = ["cinder-sprite", "mist-minnow", "briar-cub", "comet-child", "pearl-guardian", "vine-archer"].map(instantiate);
