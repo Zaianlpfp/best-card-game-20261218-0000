@@ -59,6 +59,17 @@ export function evaluateCombos(playedCards, relics = []) {
   return { combos, bonusPower, heal };
 }
 
+/**
+ * LANTERN SURGE (overkill): winning a lane by a wide margin surges the
+ * lantern — bonus damage and a small heal. The OVERKILL LENS relic lowers
+ * the margin needed and raises the bonus.
+ */
+export function overkillRule(relics = []) {
+  return relics.includes("overkill-lens")
+    ? { margin: 5, bonus: 4, heal: 1 }
+    : { margin: 8, bonus: 3, heal: 1 };
+}
+
 /** Guard total a side's lane cards provide against incoming lane damage. */
 export function guardFrom(cards, relics = []) {
   const base = cards.filter((c) => c.effectKind === "guard").reduce((s, c) => s + c.effectAmount, 0);

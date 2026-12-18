@@ -24,25 +24,30 @@ export function shuffle(cards, rng = Math.random) {
 
 /** The player's 20-card starter deck: all four suits, a smooth 1–4 cost curve. */
 export const STARTER_DECK_IDS = [
-  "cinder-sprite", "cinder-sprite", "spark-duelist", "lantern-brute", "magma-herald",
-  "mist-minnow", "pearl-guardian", "moon-jelly", "riptide-serpent", "wave-caller",
-  "briar-cub", "vine-archer", "moss-golem", "rose-revenant", "elder-treant",
-  "comet-child", "meteor-bard", "star-cartographer", "nova-oracle", "eclipse-knight",
+  "cinder-sprite", "ember-imp", "spark-duelist", "lantern-brute", "flare-fox",
+  "mist-minnow", "pearl-guardian", "frost-otter", "riptide-serpent", "wave-caller",
+  "briar-cub", "thorn-wolf", "moss-golem", "rose-revenant", "seed-sprite",
+  "comet-child", "meteor-bard", "star-cartographer", "nova-oracle", "twinkle-cat",
 ];
 
 export function buildPlayerDeck(extraCardIds = [], rng = Math.random) {
   return shuffle([...STARTER_DECK_IDS, ...extraCardIds].map(instantiate), rng);
 }
 
-/** A Warden deck weighted to its favoured suits, sized to outlast the duel. */
+/**
+ * A Warden deck weighted to its favoured suits, sized to outlast the duel.
+ * Each favoured suit contributes a shuffled slice of its 18-card pool (cheap
+ * cards always included, so the Warden has an early play every turn).
+ */
 export function buildWardenDeck(warden, rng = Math.random) {
   const ids = [];
   for (const suit of warden.deckSuits) {
-    for (const c of CARD_POOL.filter((x) => x.suit === suit)) ids.push(c.id);
+    const pool = CARD_POOL.filter((x) => x.suit === suit);
+    const cheap = pool.filter((x) => x.cost <= 2).map((x) => x.id);
+    const rest = shuffle(pool.filter((x) => x.cost > 2).map((x) => x.id), rng).slice(0, 6);
+    ids.push(...cheap, ...cheap.slice(0, 3), ...rest);
   }
-  // Two copies of the cheap cards so the Warden always has an early play.
-  const cheap = CARD_POOL.filter((x) => warden.deckSuits.includes(x.suit) && x.cost <= 2).map((x) => x.id);
-  return shuffle([...ids, ...cheap].map(instantiate), rng);
+  return shuffle(ids.map(instantiate), rng);
 }
 
 /** Draw up to n cards into hand (cap 7), reshuffling discard when deck runs out. */

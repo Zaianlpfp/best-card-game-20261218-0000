@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LANTERNFALL — Duel of Ember, Tide, Thorn &amp; Star</title>
+<title>LANTERNFALL v2 — 72 Cards · 8 Wardens · 12 Lethal Puzzles</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,17 +15,33 @@
     <section id="screen-title" class="screen">
       <div id="title-fan" aria-hidden="true"></div>
       <div id="title-core">
-        <div id="title-kicker">A DUEL OF EMBER · TIDE · THORN · STAR</div>
+        <div id="title-kicker">72 CARDS · 8 WARDENS · 12 LETHAL PUZZLES</div>
         <h1 id="title-logo">LANTERN<span>FALL</span></h1>
         <p id="title-tag">Read the Warden's hand. Counter every lane.<br>Light all four suits and the lantern falls.</p>
         <nav id="title-menu">
-          <button id="btn-campaign" class="menu-btn primary">⚔ CAMPAIGN — 5 WARDENS</button>
+          <button id="btn-campaign" class="menu-btn primary">⚔ CAMPAIGN — 8 WARDENS</button>
           <button id="btn-quick" class="menu-btn">✦ QUICK DUEL</button>
+          <button id="btn-puzzles" class="menu-btn">☠ LETHAL PUZZLES</button>
+          <button id="btn-daily" class="menu-btn">📅 DAILY DUEL</button>
           <button id="btn-how" class="menu-btn">? HOW TO PLAY</button>
         </nav>
+        <div id="difficulty-row" aria-label="Difficulty ladder">
+          <span id="difficulty-label">DIFFICULTY</span>
+          <button class="diff-btn" data-diff="kindled">🕯 KINDLED</button>
+          <button class="diff-btn" data-diff="blazing">🔥 BLAZING</button>
+          <button class="diff-btn" data-diff="inferno">🌋 INFERNO</button>
+        </div>
         <div id="title-map" aria-label="Campaign map"></div>
-        <div id="title-foot">Mouse or keys 1–5 + Q/W/E + Enter · M mute · progress saved on this device</div>
+        <div id="title-foot">Drag, click, or keys 1–7 + Q/W/E + Enter · M mute · progress saved on this device</div>
       </div>
+    </section>
+
+    <!-- ======== LETHAL PUZZLE SELECT ======== -->
+    <section id="screen-puzzles" class="screen hidden">
+      <h2 class="screen-heading">☠ LETHAL PUZZLES</h2>
+      <p id="puzzle-sub">The intent is face-up, your hand is fixed — deal lethal damage in ONE clash.</p>
+      <div id="puzzle-grid"></div>
+      <button id="btn-puzzles-back" class="menu-btn primary">← BACK TO TITLE</button>
     </section>
 
     <!-- ======== HOW TO PLAY ======== -->
@@ -33,17 +49,18 @@
       <h2 class="screen-heading">HOW THE DUEL WORKS</h2>
       <div id="how-grid">
         <div class="how-card"><h3>1 · READ THE INTENT</h3><p>The Warden plays face-up into 3 lanes first. You see every card you must beat — no guessing, pure counter-play.</p></div>
-        <div class="how-card"><h3>2 · SPEND LANTERNLIGHT</h3><p>Click a card, then a lane (or keys 1–5, then Q / W / E). Energy refills and grows each turn. Click a played card to take it back.</p></div>
-        <div class="how-card"><h3>3 · CLASH!</h3><p>Higher lane power wins the lane and deals the difference as damage. Press Enter or the CLASH button when your plan is set.</p></div>
+        <div class="how-card"><h3>2 · SPEND LANTERNLIGHT</h3><p>Drag a card onto a lane, click card then lane, or keys 1–7 then Q / W / E. Energy refills and grows each turn. Click a played card to take it back.</p></div>
+        <div class="how-card"><h3>3 · CLASH!</h3><p>Higher lane power wins the lane and deals the difference as damage. Win a lane by 8+ for a <b>LANTERN SURGE</b>: +3 damage and heal 1.</p></div>
         <div class="how-card"><h3>THE SUIT TRIANGLE</h3><p><b class="c-ember">▲ Ember</b> burns <b class="c-thorn">◆ Thorn</b> · <b class="c-thorn">◆ Thorn</b> drinks <b class="c-tide">● Tide</b> · <b class="c-tide">● Tide</b> drowns <b class="c-ember">▲ Ember</b>. A countering card gains <b>+2 power</b>. <b class="c-star">✦ Star</b> is wild: +1 anywhere.</p></div>
         <div class="how-card"><h3>COMBOS — FOUR WAYS</h3><p><b>CHAIN</b> 3 of one suit +5 · <b>RUN</b> costs 1-2-3 or 2-3-4 +5 · <b>TRIANGLE</b> Ember+Tide+Thorn +6 · <b>FULL LANTERN</b> all 4 suits +9 and heal 3. Combos stack — watch the live preview.</p></div>
-        <div class="how-card"><h3>BEAT 5 WARDENS</h3><p>Win a duel to draft 1 of 3 new cards and claim a relic. Each Warden hits harder, guards smarter, and taunts louder.</p></div>
+        <div class="how-card"><h3>72 CARDS · 8 WARDENS</h3><p>Strike, guard, burn, freeze, leech, rally, surge, kindle, thorns and more. Win to draft 1 of 3 cards and claim a relic. Then try the 12 Lethal Puzzles and the Daily Duel.</p></div>
       </div>
       <button id="btn-how-back" class="menu-btn primary">← BACK TO TITLE</button>
     </section>
 
     <!-- ======== DUEL TABLE ======== -->
     <section id="screen-duel" class="screen hidden">
+      <div id="mode-banner" class="hidden"></div>
       <header id="warden-bar">
         <div id="warden-portrait"></div>
         <div id="warden-info">
@@ -73,7 +90,7 @@
         </div>
         <div id="hand-zone">
           <div id="hand"></div>
-          <div id="hand-hint">Click a card → click a lane · keys 1–5 + Q/W/E · Enter = CLASH</div>
+          <div id="hand-hint">Drag a card to a lane · or click card → lane · keys 1–7 + Q/W/E · Enter = CLASH</div>
         </div>
         <div id="action-zone">
           <div id="pile-counts"></div>
